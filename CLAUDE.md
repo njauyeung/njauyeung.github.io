@@ -40,6 +40,6 @@ Current: LinkedIn linkedin.com/in/njauyeung, email njauyeung@gmail.com, Calendly
 ## Rules
 
 - Never fabricate: descriptions come from the project's README, its live site, or what Nathan says.
-- Keep the look: Eggshell #F3EFE7 background, Charcoal #2B2926 text, Electric Blue #2F5CFF accent, Arial, 3-column grid (2 on tablet, 1 on phone).
+- Keep the look: Eggshell #F3EFE7 background, Charcoal #2B2926 text, Electric Blue #2F5CFF accent, Arial, 3-column grid (2 on tablet, 1 on phone), every card exactly the same width and height at every screen size.
 - Before pushing, open the page in a browser and check the new card renders, its link or video opens, and nothing logs an error.
 - A local copy of the site is kept in Nathan's career workspace under `00. Outputs/04. Other/Claude/2026-11-29 - GitHub projects page/`; update it alongside the repo.
