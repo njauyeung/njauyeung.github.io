@@ -30,9 +30,13 @@
           color: var(--ink); border: 1px solid var(--line); background: var(--card); transition: color .2s, border-color .2s; }
   .icon svg { width: 17px; height: 17px; fill: currentColor; }
   .icon:hover, .icon:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
-  .book { height: 36px; padding: 0 16px; border-radius: 18px; background: var(--ink); color: var(--bg);
-          font-size: 14px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; transition: background .2s; }
-  .book:hover, .book:focus-visible { background: var(--accent); outline: none; }
+  button.icon { padding: 0; cursor: pointer; font: inherit; }
+  .icon[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+  .phone { position: relative; }
+  .pop { position: absolute; top: 46px; right: 0; white-space: nowrap; background: var(--ink); color: var(--bg);
+         padding: 9px 14px; border-radius: 10px; font-size: 14px; font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,.18); z-index: 5; }
+  .pop a { color: inherit; text-decoration: none; }
+  .pop[hidden] { display: none; }
   .cover { position: relative; }
   .tag { position: absolute; top: 12px; left: 12px; padding: 5px 11px; border-radius: 14px; font-size: 12px; font-weight: 700;
          background: rgba(243,239,231,.94); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.15); }
@@ -66,6 +70,8 @@
   .modal { position: fixed; inset: 0; background: rgba(20,18,16,.86); display: none; align-items: center; justify-content: center; padding: 24px; z-index: 10; }
   .modal.open { display: flex; }
   .modal .frame { width: min(1100px, 100%); aspect-ratio: 16 / 9; max-height: 86vh; border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .yt-link { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); color: #F3EFE7; font-size: 14px; opacity: .8; }
+  .yt-link:hover { opacity: 1; }
   .frame iframe { width: 100%; height: 100%; border: 0; display: block; }
   .close { position: absolute; top: 18px; right: 22px; width: 44px; height: 44px; border-radius: 50%; border: 0;
            background: rgba(243,239,231,.14); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
@@ -97,6 +103,7 @@
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Demo video">
   <button class="close" id="close" aria-label="Close video">×</button>
   <div class="frame" id="player"></div>
+  <a class="yt-link" id="ytlink" href="#" target="_blank" rel="noopener">Not playing? Watch on YouTube ↗</a>
 </div>
 <script src="projects.js"></script>
 <script>
@@ -118,14 +125,20 @@
   const icons = {
     linkedin: '<svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.5h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1v5.46h-4v-4.84c0-1.16-.02-2.64-1.6-2.64-1.62 0-1.86 1.26-1.86 2.56v4.92H9.5z"/></svg>',
     x: '<svg viewBox="0 0 24 24"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.2h1.7L7.4 4.73H5.58z"/></svg>',
+    phone: '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>',
     email: '<svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.2L4 7.3V17h16V7.3zm0-2.3L19 7H5z"/></svg>'
   };
   const links = [];
   if (S.linkedin) links.push(`<a class="icon" href="${esc(S.linkedin)}" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">${icons.linkedin}</a>`);
   if (S.x) links.push(`<a class="icon" href="${esc(S.x)}" target="_blank" rel="noopener" aria-label="X" title="X">${icons.x}</a>`);
   if (S.email) links.push(`<a class="icon" href="mailto:${esc(S.email)}" aria-label="Email ${esc(S.email)}" title="${esc(S.email)}">${icons.email}</a>`);
-  if (S.calendly) links.push(`<a class="book" href="${esc(S.calendly)}" target="_blank" rel="noopener">Book a call</a>`);
+  if (S.phone) links.push(`<span class="phone"><button type="button" class="icon" id="phoneBtn" aria-label="Show phone number" aria-expanded="false" aria-controls="phonePop" title="Phone">${icons.phone}</button><span class="pop" id="phonePop" hidden><a href="tel:${esc(S.phone.replace(/[^0-9+]/g, ""))}">${esc(S.phone)}</a></span></span>`);
   document.getElementById("owner").insertAdjacentHTML("beforeend", links.join(""));
+  const pb = document.getElementById("phoneBtn"), pp = document.getElementById("phonePop");
+  if (pb) {
+    pb.addEventListener("click", e => { e.stopPropagation(); const open = pp.hidden; pp.hidden = !open; pb.setAttribute("aria-expanded", String(open)); });
+    document.addEventListener("click", e => { if (!e.target.closest(".phone")) { pp.hidden = true; pb.setAttribute("aria-expanded", "false"); } });
+  }
 
   const modal = document.getElementById("modal"), player = document.getElementById("player");
   let opener = null;
@@ -133,12 +146,15 @@
   document.getElementById("grid").addEventListener("click", e => {
     const c = e.target.closest("button.card"); if (!c) return;
     opener = c;
-    player.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.dataset.yt)}?autoplay=1&rel=0&modestbranding=1" title="Demo video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    const id = encodeURIComponent(c.dataset.yt);
+    const origin = location.origin.startsWith("http") ? `&origin=${encodeURIComponent(location.origin)}` : "";
+    player.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0${origin}" title="Demo video" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>`;
+    document.getElementById("ytlink").href = `https://youtu.be/${id}`;
     modal.classList.add("open"); document.getElementById("close").focus();
   });
   document.getElementById("close").addEventListener("click", shut);
   modal.addEventListener("click", e => { if (e.target === modal) shut(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && modal.classList.contains("open")) shut(); });
+  document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (modal.classList.contains("open")) shut(); else if (pp && !pp.hidden) { pp.hidden = true; pb.setAttribute("aria-expanded", "false"); pb.focus(); } });
 </script>
 </body>
 </html>
