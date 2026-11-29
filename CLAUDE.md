@@ -1,0 +1,45 @@
+# Projects page — how to update it
+
+This repo is Nathan Auyeung's GitHub Pages site, live at https://njauyeung.github.io.
+It is one static page with no build step. Pushing to `main` publishes it (about a minute).
+
+## Files
+
+- `projects.js`: the only file a routine update touches. It holds `window.PROJECTS` (the cards, in display order) and `window.SOCIALS` (header icons).
+- `covers/`: one cover image per project, 16:10 (1200×750 is ideal), `.jpg` for screenshots, `.svg` for drawn art.
+- `index.html`: layout and styles. Change it only when the design itself changes.
+
+## Add a project
+
+Add one block to `window.PROJECTS` (new projects go wherever Nathan says; otherwise at the end):
+
+```js
+{
+  name: "Project Name",               // shown in bold
+  description: "Ten words or fewer.",   // hard limit: 10 words
+  cover: "covers/project-name.jpg",     // required
+  link: "https://...",                  // optional: card opens this in a new tab
+  youtube: "VIDEO_ID",                  // optional: card plays this YouTube video in a popup (id = part after youtu.be/)
+  tag: "Coming soon"                    // optional: small label on the cover ("Demo", "Coming soon", ...)
+}
+```
+
+Use `link` or `youtube`, not both. A card with neither is not clickable (right for private repos or placeholders).
+
+## Cover art, in order of preference
+
+1. A real screenshot of the project (crop to 16:10, keep text readable, cut off captions and browser chrome).
+2. A real frame from a demo video (`ffmpeg -ss <sec> -i video -frames:v 1 out.png`, then crop to 16:10).
+3. A drawn SVG mock-up of what the app does, as for `stock-analyzer.svg` and `sports-analysis.svg`. Sample figures in drawn art must never read as real results (no invented returns, Sharpe ratios or user counts).
+
+## Socials
+
+`window.SOCIALS` keys: `linkedin`, `x`, `email`, `calendly`. Set a value to `""` to hide that icon.
+Current: LinkedIn linkedin.com/in/njauyeung, email njauyeung@gmail.com, Calendly calendly.com/njauyeung/new-meeting-2. X is hidden until Nathan gives his handle.
+
+## Rules
+
+- Never fabricate: descriptions come from the project's README, its live site, or what Nathan says.
+- Keep the look: Eggshell #F3EFE7 background, Charcoal #2B2926 text, Electric Blue #2F5CFF accent, Arial, 3-column grid (2 on tablet, 1 on phone).
+- Before pushing, open the page in a browser and check the new card renders, its link or video opens, and nothing logs an error.
+- A local copy of the site is kept in Nathan's career workspace under `00. Outputs/04. Other/Claude/2026-11-29 - GitHub projects page/`; update it alongside the repo.

@@ -41,5 +41,5 @@ window.SOCIALS = {
   linkedin: "https://www.linkedin.com/in/njauyeung",
   x: "",
   email: "njauyeung@gmail.com",
-  phone: "416-733-7504"
+  calendly: "https://calendly.com/njauyeung/new-meeting-2"
 };
