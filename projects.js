@@ -1,6 +1,7 @@
 // Add a project: copy one block, drop its cover image in /covers, and push.
 // New projects fill the grid left to right, three per row.
-// Keep each description to 10 words or fewer. "link" and "tag" are optional.
+// Keep each description to 10 words or fewer. "link", "youtube" and "tag" are optional.
+// "youtube" is the video id (the part after youtu.be/); the card plays it in a popup.
 window.PROJECTS = [
   {
     name: "MRKR",
@@ -15,9 +16,10 @@ window.PROJECTS = [
     link: "https://somniamagna.ca"
   },
   {
-    name: "Sobelev",
-    description: "A prediction market terminal for Kalshi and Polymarket.",
-    cover: "covers/sobelev.svg",
+    name: "Sobolev",
+    description: "A voice-driven prediction market terminal for Kalshi and Polymarket.",
+    cover: "covers/sobolev.jpg",
+    youtube: "w0KGDXar9Bo",
     tag: "Demo"
   },
   {
