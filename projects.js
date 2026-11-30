@@ -11,8 +11,8 @@ window.PROJECTS = [
   },
   {
     name: "Virtual Bookshelf",
-    description: "Every book I've read and am reading, shelved spine-out. Click a spine for details.",
-    cover: "covers/virtual-bookshelf.jpg",
+    description: "Some of the things I'm reading, and some of the things I've read.",
+    cover: "covers/virtual-bookshelf.jpg?v=2",
     link: "https://njauyeung.github.io/virtual-bookshelf/"
   },
   {
