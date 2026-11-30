@@ -12,7 +12,7 @@ window.PROJECTS = [
   {
     name: "Virtual Bookshelf",
     description: "Some of the things I'm reading, and some of the things I've read.",
-    cover: "covers/virtual-bookshelf.jpg?v=3",
+    cover: "covers/virtual-bookshelf.jpg?v=4",
     link: "https://njauyeung.github.io/virtual-bookshelf/"
   },
   {
