@@ -10,6 +10,12 @@ window.PROJECTS = [
     link: "https://somniamagna.ca"
   },
   {
+    name: "Virtual Bookshelf",
+    description: "Every book I've read and am reading, shelved spine-out. Click a spine for details.",
+    cover: "covers/virtual-bookshelf.jpg",
+    link: "https://njauyeung.github.io/virtual-bookshelf/"
+  },
+  {
     name: "Sobolev",
     description: "Won 3rd place at Terminal X26 Hackathon. Voice AI prediction market tool.",
     cover: "covers/sobolev.jpg",
