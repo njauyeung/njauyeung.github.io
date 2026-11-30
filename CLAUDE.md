@@ -40,6 +40,8 @@ Current: LinkedIn linkedin.com/in/njauyeung, email njauyeung@gmail.com, Calendly
 ## Rules
 
 - Never fabricate: descriptions come from the project's README, its live site, or what Nathan says.
-- Keep the look: Eggshell #F3EFE7 background, Charcoal #2B2926 text, Electric Blue #2F5CFF accent, Arial, 3-column grid (2 on tablet, 1 on phone), every card exactly the same width and height at every screen size.
+- Keep the look: dark hero with drifting blue/violet light, centred all-caps PROJECTS, Nathan's name as a bold subtitle, icon-only LinkedIn / email / calendar buttons (no labels); then "What I've built, and what's next." over a 3-column card grid (2 on tablet, 1 on phone) on Eggshell #F3EFE7, every card exactly the same width and height. Arial only; Electric Blue #2F5CFF accent.
+- Cards show cover, bold name and description only: no topic chips, no arrow buttons. Cover labels ("3rd place", "Coming soon") and the Sobolev play button stay.
+- Desktop cursor effect is a soft glow plus ring only. No sparkles or particle trails (Nathan removed them). No tools marquee, no contact section, no footer name.
 - Before pushing, open the page in a browser and check the new card renders, its link or video opens, and nothing logs an error.
 - A local copy of the site is kept in Nathan's career workspace under `00. Outputs/04. Other/Claude/2026-11-29 - GitHub projects page/`; update it alongside the repo.
