@@ -16,7 +16,7 @@ Add one block to `window.PROJECTS` (new projects go wherever Nathan says; otherw
 ```js
 {
   name: "Project Name",               // shown in bold
-  description: "Ten words or fewer.",   // hard limit: 10 words
+  description: "Fifteen words or fewer.", // hard limit: 15 words
   cover: "covers/project-name.jpg",     // required
   link: "https://...",                  // optional: card opens this in a new tab
   youtube: "VIDEO_ID",                  // optional: card plays this YouTube video in a popup (id = part after youtu.be/)
