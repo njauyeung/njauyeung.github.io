@@ -4,12 +4,6 @@
 // "youtube" is the video id (the part after youtu.be/); the card plays it in a popup.
 window.PROJECTS = [
   {
-    name: "MRKR",
-    description: "Voice-first podcast notes: pause, clip and timestamp ideas.",
-    cover: "covers/mrkr.jpg",
-    link: "https://njauyeung.github.io/x26-hackathon/"
-  },
-  {
     name: "Somnia Magna",
     description: "A photo map of curated experiences and travels.",
     cover: "covers/somnia-magna.jpg",
@@ -21,6 +15,12 @@ window.PROJECTS = [
     cover: "covers/sobolev.jpg",
     youtube: "w0KGDXar9Bo",
     tag: "3rd place"
+  },
+  {
+    name: "MRKR",
+    description: "Voice-first podcast notes: pause, clip and timestamp ideas.",
+    cover: "covers/mrkr.jpg",
+    link: "https://njauyeung.github.io/x26-hackathon/"
   },
   {
     name: "Stock Analyzer",

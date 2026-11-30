@@ -25,7 +25,6 @@
   header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
   h1 { font-size: 44px; font-weight: 700; letter-spacing: -0.02em; }
   .owner { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .owner .who { font-size: 15px; font-weight: 700; color: var(--ink); margin-right: 4px; }
   .icon { width: 36px; height: 36px; display: inline-grid; place-items: center; border-radius: 50%;
           color: var(--ink); border: 1px solid var(--line); background: var(--card); transition: color .2s, border-color .2s; }
   .icon svg { width: 17px; height: 17px; fill: currentColor; }
@@ -89,7 +88,7 @@
 <main>
   <header>
     <h1>Projects</h1>
-    <nav class="owner" id="owner" aria-label="Contact"><span class="who">Nathan Auyeung</span></nav>
+    <nav class="owner" id="owner" aria-label="Contact"></nav>
   </header>
   <hr>
   <ul class="grid" id="grid"></ul>
