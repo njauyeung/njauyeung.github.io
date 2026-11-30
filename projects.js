@@ -19,7 +19,7 @@ window.PROJECTS = [
   {
     name: "MRKR",
     description: "Voice-first podcast notes: pause, clip and timestamp ideas.",
-    cover: "covers/mrkr.jpg",
+    cover: "covers/mrkr.jpg?v=2",
     link: "https://njauyeung.github.io/x26-hackathon/"
   },
   {
