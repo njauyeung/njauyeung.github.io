@@ -29,15 +29,15 @@ window.PROJECTS = [
     link: "https://njauyeung.github.io/x26-hackathon/"
   },
   {
-    name: "Stock Analyzer",
-    description: "Streamlit dashboard for macro data, market events and portfolios.",
-    cover: "covers/stock-analyzer.svg",
-    tag: "Coming soon"
-  },
-  {
     name: "Sports Analysis",
     description: "Monte Carlo NBA and NCAAB simulations with Kelly sizing.",
     cover: "covers/sports-analysis.svg",
+    link: "https://nba-bet.streamlit.app"
+  },
+  {
+    name: "Stock Analyzer",
+    description: "Streamlit dashboard for macro data, market events and portfolios.",
+    cover: "covers/stock-analyzer.svg",
     tag: "Coming soon"
   }
 ];
