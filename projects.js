@@ -31,7 +31,7 @@ window.PROJECTS = [
   {
     name: "Sports Analysis",
     description: "Monte Carlo NBA and NCAAB simulations with Kelly sizing.",
-    cover: "covers/sports-analysis.jpg?v=2",
+    cover: "covers/sports-analysis.jpg?v=3",
     link: "https://nba-bet.streamlit.app"
   },
   {
