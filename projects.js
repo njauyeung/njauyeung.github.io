@@ -36,21 +36,9 @@ window.PROJECTS = [
   },
   {
     name: "Market Research",
-    description: "Daily market dashboard and stock screeners, refreshed automatically every weekday.",
+    description: "Daily market dashboard, commentary and screener research, refreshed automatically every weekday.",
     cover: "covers/market-research.jpg",
     link: "https://njauyeung.github.io/market-research/"
-  },
-  {
-    name: "Market Commentary",
-    description: "Daily read of the dashboard: what moved, why, and what it means.",
-    cover: "covers/market-commentary.jpg",
-    link: "https://njauyeung.github.io/market-research/commentary/"
-  },
-  {
-    name: "Market Screeners",
-    description: "Daily screener write-ups: catalysts and a call on each top name.",
-    cover: "covers/market-screeners.jpg",
-    link: "https://njauyeung.github.io/market-research/screener-reports/"
   }
 ];
 
