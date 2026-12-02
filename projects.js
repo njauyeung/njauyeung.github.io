@@ -35,10 +35,10 @@ window.PROJECTS = [
     link: "https://nba-bet.streamlit.app"
   },
   {
-    name: "Stock Analyzer",
-    description: "Streamlit dashboard for macro data, market events and portfolios.",
-    cover: "covers/stock-analyzer.svg",
-    tag: "Coming soon"
+    name: "Market Research",
+    description: "Daily market dashboard and stock screeners, refreshed automatically every weekday.",
+    cover: "covers/market-research.jpg",
+    link: "https://njauyeung.github.io/market-research/"
   }
 ];
 
