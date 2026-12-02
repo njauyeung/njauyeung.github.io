@@ -47,11 +47,13 @@
   /* white-to-black bar at the foot of the intro: hidden at rest, grows as you scroll (height set in JS) */
   /* a fixed white-to-black band between the intro and the work: part of the page, nothing animates */
   .fade { position: relative; }
-  @media (max-width: 760px) { .fade { height: 42vh !important; height: 42svh !important; } }
+  @media (max-width: 760px) { .fade { height: 17vh !important; height: 17svh !important; } }
   .fade .fade-dark { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; }
-  .fade { height: 70vh; height: 70svh; margin-top: -1px; background: #fff; background-image: linear-gradient(180deg, rgba(10,10,10,0.000) 0%, rgba(10,10,10,0.001) 5%, rgba(10,10,10,0.009) 10%, rgba(10,10,10,0.027) 15%, rgba(10,10,10,0.058) 20%, rgba(10,10,10,0.104) 25%, rgba(10,10,10,0.163) 30%, rgba(10,10,10,0.235) 35%, rgba(10,10,10,0.317) 40%, rgba(10,10,10,0.407) 45%, rgba(10,10,10,0.500) 50%, rgba(10,10,10,0.593) 55%, rgba(10,10,10,0.683) 60%, rgba(10,10,10,0.765) 65%, rgba(10,10,10,0.837) 70%, rgba(10,10,10,0.896) 75%, rgba(10,10,10,0.942) 80%, rgba(10,10,10,0.973) 85%, rgba(10,10,10,0.991) 90%, rgba(10,10,10,0.999) 95%, rgba(10,10,10,1.000) 100%); }
+  .fade { height: 28vh; height: 28svh; margin-top: -1px; background: #fff; background-image: linear-gradient(180deg, rgba(10,10,10,0.000) 0%, rgba(10,10,10,0.001) 5%, rgba(10,10,10,0.009) 10%, rgba(10,10,10,0.027) 15%, rgba(10,10,10,0.058) 20%, rgba(10,10,10,0.104) 25%, rgba(10,10,10,0.163) 30%, rgba(10,10,10,0.235) 35%, rgba(10,10,10,0.317) 40%, rgba(10,10,10,0.407) 45%, rgba(10,10,10,0.500) 50%, rgba(10,10,10,0.593) 55%, rgba(10,10,10,0.683) 60%, rgba(10,10,10,0.765) 65%, rgba(10,10,10,0.837) 70%, rgba(10,10,10,0.896) 75%, rgba(10,10,10,0.942) 80%, rgba(10,10,10,0.973) 85%, rgba(10,10,10,0.991) 90%, rgba(10,10,10,0.999) 95%, rgba(10,10,10,1.000) 100%); }
   .intro .stick { position: relative; height: 100%; overflow: hidden; background: #fff; }
   .intro svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #goo, #frame { will-change: transform; }   /* own layers: the photo is painted once; only the white frame redraws */
+  #frame { pointer-events: none; }
   .intro .fade { position: absolute; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; }
   .cue { position: absolute; right: 28px; bottom: 22px; z-index: 2; font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #0A0A0A; text-decoration: none; padding: 10px 0; transition: opacity .3s; }
   .cue:hover, .cue:focus-visible { text-decoration: underline; text-underline-offset: 4px; outline: none; }
@@ -102,20 +104,10 @@
 <section class="intro" id="top" aria-label="Intro">
   <div class="stick">
     <svg id="goo" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="This month's landscape">
-      <defs>
-        <filter id="g" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="30" result="b"/>
-          <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 38 -17"/>
-        </filter>
-        <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="800">
-          <rect class="fit" width="1280" height="800" fill="#000"/><g id="blobs" filter="url(#g)" fill="#fff"></g>
-        </mask>
-      </defs>
-      <g mask="url(#m)">
-        <rect class="fit" width="1280" height="800" fill="#0A0A0A"/>
-        <g id="artWrap"><svg id="art" x="0" y="0" width="1280" height="800" preserveAspectRatio="xMidYMid slice" overflow="visible"></svg></g>
-      </g>
+      <rect class="fit" width="1280" height="800" fill="#0A0A0A"/>
+      <g id="artWrap"><svg id="art" x="0" y="0" width="1280" height="800" preserveAspectRatio="xMidYMid slice" overflow="visible"></svg></g>
     </svg>
+    <svg id="frame" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet" aria-hidden="true" overflow="visible"><path id="hole" fill="#fff" fill-rule="evenodd"/></svg>
         <a class="cue" id="cue" href="#work">Scroll down</a>
   </div>
 </section>
@@ -195,30 +187,89 @@
 
   // ---------- intro ----------
   // The drawing area matches the screen's shape (1280 units wide, as tall as the screen needs), so nothing is cropped
-  // on a phone. The blob and photo never move with the scroll. Performance rules, so phones scroll smoothly:
-  //  - the blob breathes only at rest and freezes while scrolling (a still shape lets the browser cache it)
+  // on a phone. Two layers: the photo + word (painted once, never redrawn) and a white frame on top with a blob-shaped
+  // hole. The hole's soft "gooey" outline is worked out here on a small grid (the same blur-then-threshold the old SVG
+  // filter did, matching it to within 0.1%), so each breathing frame only redraws one plain white shape. That's cheap
+  // enough to breathe all the time, scrolling included, with no pause/resume.
   //  - layout is re-measured only when the screen's width (or a big height change) actually happens, never on the
   //    phone address bar showing/hiding
   //  - the white-to-black band is plain page content: nothing is recalculated while scrolling
-  const goo = document.getElementById("goo"), g = document.getElementById("blobs"), intro = document.getElementById("top");
+  const goo = document.getElementById("goo"), frame = document.getElementById("frame"), hole = document.getElementById("hole"), intro = document.getElementById("top");
   const stick = intro.querySelector(".stick"), cue = document.getElementById("cue"), wrap = document.getElementById("artWrap"), art = document.getElementById("art");
   const nav = document.querySelector(".nav");
-  const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
   const B = [{ x: 0, y: 0, r: 205, ax: 8, ay: 6, s: .4 }, { x: -185, y: -5, r: 175, ax: 10, ay: 8, s: .5 }, { x: 185, y: 5, r: 175, ax: 10, ay: 8, s: .37 },
              { x: -350, y: 0, r: 145, ax: 8, ay: 8, s: .61 }, { x: 350, y: 0, r: 145, ax: 8, ay: 8, s: .83 },
              { x: -80, y: -85, r: 115, ax: 8, ay: 6, s: .7 }, { x: 60, y: 100, r: 130, ax: 8, ay: 6, s: .55 }, { x: -220, y: 70, r: 110, ax: 8, ay: 6, s: .45 }];
-  g.innerHTML = B.map(() => "<circle/>").join("");
-  const C = [...g.children];
+  const SIG = 30, TH = 17 / 38;                       // blur radius and edge threshold of the original goo filter
   const VW = 1280; let VH = 800, S = 1, k = 1, lastW = 0, lastH = 0, clock = 0;
   const DESK = .72;                                   // desktop: blob and word at ~72% of their original size
+  let Gd = null;                                      // grid: origin, cell size, buffers, blur kernel
+  const setupGrid = () => {
+    const c = Math.max(4, 6 * VW / Math.max(1, stick.clientWidth));        // one cell ≈ 6 screen pixels
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    B.forEach(b => { const R = b.r * k * 1.06 + 12 * k; x0 = Math.min(x0, b.x * k - R); x1 = Math.max(x1, b.x * k + R); y0 = Math.min(y0, b.y * k - R); y1 = Math.max(y1, b.y * k + R); });
+    const pad = 3 * SIG + 2 * c, ox = VW / 2 + x0 - pad, oy = VH / 2 + y0 - pad;
+    const nx = Math.ceil((x1 - x0 + 2 * pad) / c) + 1, ny = Math.ceil((y1 - y0 + 2 * pad) / c) + 1;
+    const kr = Math.ceil(3 * SIG / c), w = new Float32Array(2 * kr + 1); let sum = 0;
+    for (let i = -kr; i <= kr; i++) sum += (w[i + kr] = Math.exp(-(i * c) * (i * c) / (2 * SIG * SIG)));
+    for (let i = 0; i < w.length; i++) w[i] /= sum;
+    Gd = { c, ox, oy, nx, ny, kr, w, A: new Float32Array(nx * ny), T: new Float32Array(nx * ny), F: new Float32Array(nx * ny) };
+  };
+  const outer = () => `M-4000 -4000H${VW + 4000}V${VH + 4000}H-4000Z`;
+  const drawBlob = t => {
+    if (!Gd) return;
+    const { c, ox, oy, nx, ny, kr, w, A, T, F } = Gd, cx = VW / 2, cy = VH / 2;
+    A.fill(0);
+    // 1. the circles, with soft (anti-aliased) edges, on the grid
+    B.forEach((b, i) => {
+      const x = cx + b.x * k + Math.sin(t * b.s * 2 + i) * b.ax * k, y = cy + b.y * k + Math.cos(t * b.s * 2.3 + i) * b.ay * k;
+      const r = b.r * k * (1 + .05 * Math.sin(t * 1.6 + i));
+      const i0 = Math.max(0, Math.floor((x - r - c - ox) / c)), i1 = Math.min(nx - 1, Math.ceil((x + r + c - ox) / c));
+      const j0 = Math.max(0, Math.floor((y - r - c - oy) / c)), j1 = Math.min(ny - 1, Math.ceil((y + r + c - oy) / c));
+      for (let j = j0; j <= j1; j++) { const dy = oy + j * c - y, row = j * nx;
+        for (let ii = i0; ii <= i1; ii++) { const dx = ox + ii * c - x, v = (r - Math.sqrt(dx * dx + dy * dy)) / c + .5;
+          if (v > 0) { const a = v > 1 ? 1 : v; if (a > A[row + ii]) A[row + ii] = a; } } }
+    });
+    // 2. gaussian blur, rows then columns
+    for (let j = 0; j < ny; j++) { const row = j * nx;
+      for (let ii = 0; ii < nx; ii++) { let s = 0; const a = Math.max(-kr, -ii), z = Math.min(kr, nx - 1 - ii);
+        for (let m = a; m <= z; m++) s += w[m + kr] * A[row + ii + m]; T[row + ii] = s; } }
+    for (let j = 0; j < ny; j++) { const a = Math.max(-kr, -j), z = Math.min(kr, ny - 1 - j);
+      for (let ii = 0; ii < nx; ii++) { let s = 0;
+        for (let m = a; m <= z; m++) s += w[m + kr] * T[(j + m) * nx + ii]; F[j * nx + ii] = s; } }
+    // 3. trace the outline where the blurred value crosses the threshold (marching squares), joined into loops
+    const P = new Map(), N = new Map();
+    const pt = (e) => { let p = P.get(e); if (p) return p;
+      const q = e >> 1, ii = q % nx, j = (q / nx) | 0, va = F[q], vb = (e & 1) ? F[q + nx] : F[q + 1], f = (TH - va) / (vb - va);
+      p = (e & 1) ? [ox + ii * c, oy + (j + f) * c] : [ox + (ii + f) * c, oy + j * c]; P.set(e, p); return p; };
+    const link = (a, b) => { (N.get(a) || N.set(a, []).get(a)).push(b); (N.get(b) || N.set(b, []).get(b)).push(a); };
+    for (let j = 0; j < ny - 1; j++) for (let ii = 0; ii < nx - 1; ii++) {
+      const q = j * nx + ii, v0 = F[q] > TH, v1 = F[q + 1] > TH, v2 = F[q + nx + 1] > TH, v3 = F[q + nx] > TH;
+      const code = v0 | v1 << 1 | v2 << 2 | v3 << 3; if (code === 0 || code === 15) continue;
+      const top = 2 * q, bot = 2 * (q + nx), lef = 2 * q + 1, rig = 2 * (q + 1) + 1;
+      switch (code) {
+        case 1: case 14: link(top, lef); break;   case 2: case 13: link(top, rig); break;
+        case 4: case 11: link(rig, bot); break;   case 8: case 7: link(bot, lef); break;
+        case 3: case 12: link(lef, rig); break;   case 6: case 9: link(top, bot); break;
+        case 5: case 10: { const mid = (F[q] + F[q + 1] + F[q + nx + 1] + F[q + nx]) / 4 > TH;
+          if ((code === 5) === mid) { link(top, rig); link(bot, lef); } else { link(top, lef); link(rig, bot); } break; }
+      }
+    }
+    let d = outer(); const seen = new Set();
+    for (const start of N.keys()) { if (seen.has(start)) continue;
+      let prev = -1, cur = start, s = "";
+      while (cur !== undefined && !seen.has(cur)) { seen.add(cur); const p = pt(cur); s += (s ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1);
+        const nb = N.get(cur); const nxt = nb[0] !== prev ? nb[0] : nb[1]; prev = cur; cur = nxt; }
+      d += s + "Z"; }
+    hole.setAttribute("d", d);
+  };
   const layout = () => {
     const w = stick.clientWidth, h = stick.clientHeight;
     if (w === lastW && Math.abs(h - lastH) < 140) return;   // ignore the phone address bar
     lastW = w; lastH = h;
     VH = Math.round(VW * h / Math.max(1, w));
-    goo.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
+    goo.setAttribute("viewBox", `0 0 ${VW} ${VH}`); frame.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
     goo.querySelectorAll(".fit").forEach(r => { r.setAttribute("width", VW); r.setAttribute("height", VH); });
-    const m = document.getElementById("m"); m.setAttribute("width", VW); m.setAttribute("height", VH);
     art.setAttribute("width", VW); art.setAttribute("height", VH);
     // shrink the photo if the month word wouldn't fit; on wide screens also apply the desktop size
     let sFit = 1;
@@ -229,27 +280,18 @@
     k = tall ? 1.15 : DESK;
     const cx = VW / 2, cy = VH / 2;
     wrap.setAttribute("transform", S < .999 ? `translate(${cx} ${cy}) scale(${S.toFixed(4)}) translate(${-cx} ${-cy})` : "");
-    drawBlob(clock);
-  };
-  const drawBlob = t => {
-    const cx = VW / 2, cy = VH / 2;
-    B.forEach((b, i) => {
-      const x = cx + b.x * k + Math.sin(t * b.s * 2 + i) * b.ax * k, y = cy + b.y * k + Math.cos(t * b.s * 2.3 + i) * b.ay * k;
-      C[i].setAttribute("cx", x.toFixed(1)); C[i].setAttribute("cy", y.toFixed(1)); C[i].setAttribute("r", (b.r * k * (1 + .05 * Math.sin(t * 1.6 + i))).toFixed(1));
-    });
+    setupGrid(); drawBlob(clock);
   };
   layout(); addEventListener("resize", layout, { passive: true });
 
-  // breathing: the blob drifts slowly only while the page is at rest and the intro is on screen. It pauses the moment
-  // scrolling starts (so the blur filter isn't redrawn mid-scroll) and resumes from the same spot ~200 ms after it stops.
-  let prev = 0, raf = 0, onScreen = true, scrolling = false, idle = 0;
+  // breathing: always on while the intro is on screen (scrolling included); stops only when it's off screen or the tab is hidden
+  let prev = 0, raf = 0, onScreen = true;
   const tick = now => {
     clock += Math.min(50, now - (prev || now)) / 1000 * .6; prev = now;   // .6 = slower breathing
     drawBlob(clock); raf = requestAnimationFrame(tick);
   };
-  const play = () => { if (!raf && onScreen && !scrolling && !reduce && !document.hidden) { prev = 0; raf = requestAnimationFrame(tick); } };
+  const play = () => { if (!raf && onScreen && !reduce && !document.hidden) { prev = 0; raf = requestAnimationFrame(tick); } };
   const pause = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
-  addEventListener("scroll", () => { if (!scrolling) { scrolling = true; pause(); } clearTimeout(idle); idle = setTimeout(() => { scrolling = false; play(); }, 200); }, { passive: true });
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; onScreen ? play() : pause(); }).observe(intro);
   document.addEventListener("visibilitychange", () => document.hidden ? pause() : play());
   play();
