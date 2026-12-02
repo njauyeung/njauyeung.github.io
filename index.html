@@ -45,7 +45,11 @@
   /* ---------- intro: this month's landscape through a liquid lens ---------- */
   .intro { position: relative; height: 100vh; height: 100svh; background: #fff; }
   /* white-to-black bar at the foot of the intro: hidden at rest, grows as you scroll (height set in JS) */
-  .fadebar { position: absolute; left: 0; right: 0; bottom: -2px; height: 65%; transform: scaleY(0); transform-origin: 50% 100%; will-change: transform; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(10,10,10,0.000) 0%, rgba(10,10,10,0.001) 5%, rgba(10,10,10,0.009) 10%, rgba(10,10,10,0.027) 15%, rgba(10,10,10,0.058) 20%, rgba(10,10,10,0.104) 25%, rgba(10,10,10,0.163) 30%, rgba(10,10,10,0.235) 35%, rgba(10,10,10,0.317) 40%, rgba(10,10,10,0.407) 45%, rgba(10,10,10,0.500) 50%, rgba(10,10,10,0.593) 55%, rgba(10,10,10,0.683) 60%, rgba(10,10,10,0.765) 65%, rgba(10,10,10,0.837) 70%, rgba(10,10,10,0.896) 75%, rgba(10,10,10,0.942) 80%, rgba(10,10,10,0.973) 85%, rgba(10,10,10,0.991) 90%, rgba(10,10,10,0.999) 95%, rgba(10,10,10,1.000) 100%); }
+  /* a fixed white-to-black band between the intro and the work: part of the page, nothing animates */
+  .fade { position: relative; }
+  @media (max-width: 760px) { .fade { height: 42vh !important; height: 42svh !important; } }
+  .fade .fade-dark { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; }
+  .fade { height: 70vh; height: 70svh; margin-top: -1px; background: #fff; background-image: linear-gradient(180deg, rgba(10,10,10,0.000) 0%, rgba(10,10,10,0.001) 5%, rgba(10,10,10,0.009) 10%, rgba(10,10,10,0.027) 15%, rgba(10,10,10,0.058) 20%, rgba(10,10,10,0.104) 25%, rgba(10,10,10,0.163) 30%, rgba(10,10,10,0.235) 35%, rgba(10,10,10,0.317) 40%, rgba(10,10,10,0.407) 45%, rgba(10,10,10,0.500) 50%, rgba(10,10,10,0.593) 55%, rgba(10,10,10,0.683) 60%, rgba(10,10,10,0.765) 65%, rgba(10,10,10,0.837) 70%, rgba(10,10,10,0.896) 75%, rgba(10,10,10,0.942) 80%, rgba(10,10,10,0.973) 85%, rgba(10,10,10,0.991) 90%, rgba(10,10,10,0.999) 95%, rgba(10,10,10,1.000) 100%); }
   .intro .stick { position: relative; height: 100%; overflow: hidden; background: #fff; }
   .intro svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .intro .fade { position: absolute; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; }
@@ -112,10 +116,10 @@
         <g id="artWrap"><svg id="art" x="0" y="0" width="1280" height="800" preserveAspectRatio="xMidYMid slice" overflow="visible"></svg></g>
       </g>
     </svg>
-    <div class="fadebar" id="fadebar"></div>
-    <a class="cue" id="cue" href="#work">Scroll down</a>
+        <a class="cue" id="cue" href="#work">Scroll down</a>
   </div>
 </section>
+<div class="fade" aria-hidden="true"><span class="fade-dark"></span></div>
 
 <section class="work" id="work">
   <h2 class="disp rise">Selected<br>work</h2>
@@ -192,12 +196,12 @@
   // ---------- intro ----------
   // The drawing area matches the screen's shape (1280 units wide, as tall as the screen needs), so nothing is cropped
   // on a phone. The blob and photo never move with the scroll. Performance rules, so phones scroll smoothly:
-  //  - the blob is drawn once and never redrawn (a still shape lets the browser keep it cached while scrolling)
+  //  - the blob breathes only at rest and freezes while scrolling (a still shape lets the browser cache it)
   //  - layout is re-measured only when the screen's width (or a big height change) actually happens, never on the
   //    phone address bar showing/hiding
-  //  - the bottom gradient grows with a GPU transform, updated once per scrolled frame, not every frame
+  //  - the white-to-black band is plain page content: nothing is recalculated while scrolling
   const goo = document.getElementById("goo"), g = document.getElementById("blobs"), intro = document.getElementById("top");
-  const fadebar = document.getElementById("fadebar"), stick = intro.querySelector(".stick"), cue = document.getElementById("cue"), wrap = document.getElementById("artWrap"), art = document.getElementById("art");
+  const stick = intro.querySelector(".stick"), cue = document.getElementById("cue"), wrap = document.getElementById("artWrap"), art = document.getElementById("art");
   const nav = document.querySelector(".nav");
   const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
   const B = [{ x: 0, y: 0, r: 205, ax: 8, ay: 6, s: .4 }, { x: -185, y: -5, r: 175, ax: 10, ay: 8, s: .5 }, { x: 185, y: 5, r: 175, ax: 10, ay: 8, s: .37 },
@@ -205,7 +209,7 @@
              { x: -80, y: -85, r: 115, ax: 8, ay: 6, s: .7 }, { x: 60, y: 100, r: 130, ax: 8, ay: 6, s: .55 }, { x: -220, y: 70, r: 110, ax: 8, ay: 6, s: .45 }];
   g.innerHTML = B.map(() => "<circle/>").join("");
   const C = [...g.children];
-  const VW = 1280; let VH = 800, S = 1, k = 1, lastW = 0, lastH = 0;
+  const VW = 1280; let VH = 800, S = 1, k = 1, lastW = 0, lastH = 0, clock = 0;
   const DESK = .72;                                   // desktop: blob and word at ~72% of their original size
   const layout = () => {
     const w = stick.clientWidth, h = stick.clientHeight;
@@ -225,7 +229,7 @@
     k = tall ? 1.15 : DESK;
     const cx = VW / 2, cy = VH / 2;
     wrap.setAttribute("transform", S < .999 ? `translate(${cx} ${cy}) scale(${S.toFixed(4)}) translate(${-cx} ${-cy})` : "");
-    drawBlob(0);
+    drawBlob(clock);
   };
   const drawBlob = t => {
     const cx = VW / 2, cy = VH / 2;
@@ -235,20 +239,25 @@
     });
   };
   layout(); addEventListener("resize", layout, { passive: true });
+
+  // breathing: the blob drifts slowly only while the page is at rest and the intro is on screen. It pauses the moment
+  // scrolling starts (so the blur filter isn't redrawn mid-scroll) and resumes from the same spot ~200 ms after it stops.
+  let prev = 0, raf = 0, onScreen = true, scrolling = false, idle = 0;
+  const tick = now => {
+    clock += Math.min(50, now - (prev || now)) / 1000 * .6; prev = now;   // .6 = slower breathing
+    drawBlob(clock); raf = requestAnimationFrame(tick);
+  };
+  const play = () => { if (!raf && onScreen && !scrolling && !reduce && !document.hidden) { prev = 0; raf = requestAnimationFrame(tick); } };
+  const pause = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+  addEventListener("scroll", () => { if (!scrolling) { scrolling = true; pause(); } clearTimeout(idle); idle = setTimeout(() => { scrolling = false; play(); }, 200); }, { passive: true });
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; onScreen ? play() : pause(); }).observe(intro);
+  document.addEventListener("visibilitychange", () => document.hidden ? pause() : play());
+  play();
   setInterval(() => { const was = shown; paintMonth(); if (shown !== was) { lastW = 0; layout(); } }, 60000);
 
-  // scroll: grow the bottom gradient (transform only), fade the cue, switch the header colour over the dark work
-  let ticking = false;
-  const onScroll = () => {
-    ticking = false;
-    const h = stick.clientHeight, y = window.scrollY;
-    const x = clamp(y / (h * .55)), sp = 1 - Math.pow(1 - x, 2.2);
-    fadebar.style.transform = `scaleY(${sp.toFixed(4)})`;
-    const showCue = y <= 40; cue.style.opacity = showCue ? 1 : 0; cue.style.pointerEvents = showCue ? "" : "none";
-    nav.classList.toggle("dark", y > h * .62);
-  };
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  onScroll();
+  // header turns white once the dark part of the page reaches it (observer, no scroll listener)
+  new IntersectionObserver(([e]) => nav.classList.toggle("dark", e.boundingClientRect.top < 60), { rootMargin: "-60px 0px 0px 0px", threshold: [0, 1] })
+    .observe(document.querySelector(".fade-dark"));
 
   // ---------- reveals ----------
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
