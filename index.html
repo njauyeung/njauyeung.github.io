@@ -40,8 +40,8 @@
   .book svg { width: 16px; height: 16px; fill: currentColor; }
 
   /* ---------- intro: this month's landscape through a liquid lens ---------- */
-  .intro { position: relative; height: 190vh; background: #fff; }
-  .intro .stick { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .intro { position: relative; height: 190vh; height: 190svh; background: #fff; }
+  .intro .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
   .intro svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .intro .fade { position: absolute; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; }
   .cue { position: absolute; right: 28px; bottom: 26px; z-index: 2; font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #000; transition: opacity .3s; }
@@ -49,6 +49,7 @@
   /* ---------- work (grid only) ---------- */
   /* the work slides up over the pinned picture through a soft fade, so there is no hard edge */
   .work { background: linear-gradient(180deg, rgba(10,10,10,0) 0, rgba(10,10,10,.55) 22vh, var(--ink) 48vh); color: #fff; padding: 52vh 28px 120px; margin-top: -55vh; position: relative; z-index: 2; }
+  @supports (height: 1svh) { .work { background: linear-gradient(180deg, rgba(10,10,10,0) 0, rgba(10,10,10,.55) 22svh, var(--ink) 48svh); padding-top: 52svh; margin-top: -55svh; } }
   .work h2 { font-size: clamp(48px, 9vw, 132px); line-height: .85; margin-bottom: 56px; }
   .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; }
   .tile { display: block; }
@@ -92,19 +93,19 @@
 
 <section class="intro" id="top" aria-label="Intro">
   <div class="stick">
-    <svg id="goo" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="This month's landscape">
+    <svg id="goo" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="This month's landscape">
       <defs>
         <filter id="g" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur in="SourceGraphic" stdDeviation="30" result="b"/>
           <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 38 -17"/>
         </filter>
         <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="800">
-          <rect width="1280" height="800" fill="#000"/><g id="blobs" filter="url(#g)" fill="#fff"></g>
+          <rect class="fit" width="1280" height="800" fill="#000"/><g id="blobs" filter="url(#g)" fill="#fff"></g>
         </mask>
       </defs>
       <g mask="url(#m)">
-        <rect width="1280" height="800" fill="#0A0A0A"/>
-        <svg id="art" x="0" y="0" width="1280" height="800" preserveAspectRatio="xMidYMid slice"></svg>
+        <rect class="fit" width="1280" height="800" fill="#fff"/>
+        <g id="artWrap"><svg id="art" x="0" y="0" width="1280" height="800" preserveAspectRatio="xMidYMid slice" overflow="visible"></svg></g>
       </g>
     </svg>
     <span class="cue" id="cue">Scroll down</span>
@@ -167,7 +168,6 @@
     }
   };
   paintMonth();
-  setInterval(paintMonth, 60000);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -183,23 +183,47 @@
   }
 
   // ---------- intro ----------
-  // the picture fills the screen and never moves or resizes; a wide blob shows the whole month word,
-  // then opens to the edges as you scroll straight down, and the work fades up over it
-  const g = document.getElementById("blobs"), intro = document.getElementById("top"), cue = document.getElementById("cue");
-  const B = [{ x: 640, y: 400, r: 205, ax: 8, ay: 6, s: .4 }, { x: 455, y: 395, r: 175, ax: 10, ay: 8, s: .5 }, { x: 825, y: 405, r: 175, ax: 10, ay: 8, s: .37 },
-             { x: 290, y: 400, r: 145, ax: 8, ay: 8, s: .61 }, { x: 990, y: 400, r: 145, ax: 8, ay: 8, s: .83 },
-             { x: 560, y: 315, r: 115, ax: 8, ay: 6, s: .7 }, { x: 700, y: 500, r: 130, ax: 8, ay: 6, s: .55 }, { x: 420, y: 470, r: 110, ax: 8, ay: 6, s: .45 }];
+  // The drawing area always matches the screen's shape (1280 units wide, as tall as the screen needs), so nothing is
+  // cropped on a phone. On wide screens the photo fills the screen from the start, exactly as before. On tall, narrow
+  // screens the photo starts smaller so the whole month word and blob fit, then grows to fill the screen as the blob
+  // opens. Scrolling straight down opens the blob, and the work fades up over the picture.
+  const goo = document.getElementById("goo"), g = document.getElementById("blobs"), intro = document.getElementById("top");
+  const stick = intro.querySelector(".stick"), cue = document.getElementById("cue"), wrap = document.getElementById("artWrap"), art = document.getElementById("art");
+  const B = [{ x: 0, y: 0, r: 205, ax: 8, ay: 6, s: .4 }, { x: -185, y: -5, r: 175, ax: 10, ay: 8, s: .5 }, { x: 185, y: 5, r: 175, ax: 10, ay: 8, s: .37 },
+             { x: -350, y: 0, r: 145, ax: 8, ay: 8, s: .61 }, { x: 350, y: 0, r: 145, ax: 8, ay: 8, s: .83 },
+             { x: -80, y: -85, r: 115, ax: 8, ay: 6, s: .7 }, { x: 60, y: 100, r: 130, ax: 8, ay: 6, s: .55 }, { x: -220, y: 70, r: 110, ax: 8, ay: 6, s: .45 }];
   g.innerHTML = B.map(() => "<circle/>").join("");
   const C = [...g.children];
+  const VW = 1280; let VH = 800, sFit = 1, growMax = 3.2;
+  const layout = () => {
+    VH = Math.round(VW * stick.clientHeight / Math.max(1, stick.clientWidth));
+    goo.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
+    goo.querySelectorAll(".fit").forEach(r => { r.setAttribute("width", VW); r.setAttribute("height", VH); });
+    const m = document.getElementById("m"); m.setAttribute("width", VW); m.setAttribute("height", VH);
+    art.setAttribute("width", VW); art.setAttribute("height", VH);
+    // how wide the month word is when the photo fills the screen; shrink the photo at rest if the word wouldn't fit
+    sFit = 1;
+    const T = (window.MONTH_TEXT || {})[MONTHS[shown]], path = art.querySelector("path");
+    if (T && path) {
+      const bb = path.getBBox(), cover = Math.max(VW / T.w, VH / T.h);
+      sFit = Math.min(1, (VW * .66) / (bb.width * cover));
+    }
+    growMax = Math.max(3.2, Math.hypot(VW / 2, VH / 2) / 205 * 1.08 - 1);
+  };
+  layout(); addEventListener("resize", layout);
+  const repaint = paintMonth; setInterval(() => { const was = shown; repaint(); if (shown !== was) layout(); }, 60000);
   let t = 0, last = performance.now();
   const frame = now => {
     const dt = Math.min(now - last, 50) / 1000; last = now; if (!reduce) t += dt;
-    const r = intro.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - innerHeight));
+    const r = intro.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - stick.clientHeight));
     const open = ease(clamp(p / .7));                  // fully open at 70% of the pinned scroll
-    const grow = 1 + open * 3.2;
+    const grow = 1 + open * growMax, cx = VW / 2, cy = VH / 2;
+    const S = sFit + (1 - sFit) * ease(clamp((open - .35) / .65));   // phones: blob opens around the word first, then the photo grows to fill the screen
+    wrap.setAttribute("transform", S < .999 ? `translate(${cx} ${cy}) scale(${S.toFixed(4)}) translate(${-cx} ${-cy})` : "");
+    const k = VH > VW ? 1.15 : 1;                      // a slightly fuller blob on tall screens, for tall words like May
     B.forEach((b, i) => {
-      const x = b.x + Math.sin(t * b.s * 2 + i) * b.ax * (1 - open), y = b.y + Math.cos(t * b.s * 2.3 + i) * b.ay * (1 - open);
-      C[i].setAttribute("cx", x.toFixed(1)); C[i].setAttribute("cy", y.toFixed(1)); C[i].setAttribute("r", (b.r * grow * (1 + .05 * Math.sin(t * 1.6 + i) * (1 - open))).toFixed(1));
+      const x = cx + b.x * k + Math.sin(t * b.s * 2 + i) * b.ax * (1 - open), y = cy + b.y * k + Math.cos(t * b.s * 2.3 + i) * b.ay * (1 - open);
+      C[i].setAttribute("cx", x.toFixed(1)); C[i].setAttribute("cy", y.toFixed(1)); C[i].setAttribute("r", (b.r * k * grow * (1 + .05 * Math.sin(t * 1.6 + i) * (1 - open))).toFixed(1));
     });
     cue.style.opacity = p > .03 ? 0 : 1;
     requestAnimationFrame(frame);
