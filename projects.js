@@ -10,7 +10,7 @@ window.PROJECTS = [
     link: "https://somniamagna.ca"
   },
   {
-    name: "Virtual Bookshelf",
+    name: "Bookshelf",
     description: "Some of the things I'm reading, and some of the things I've read.",
     cover: "covers/virtual-bookshelf.jpg?v=5",
     link: "https://njauyeung.github.io/virtual-bookshelf/"

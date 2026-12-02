@@ -8,6 +8,7 @@ It is one static page with no build step. Pushing to `main` publishes it (about 
 - `projects.js`: the only file a routine update touches. It holds `window.PROJECTS` (the cards, in display order) and `window.SOCIALS` (header icons).
 - `covers/`: one cover image per project, 16:10 (1200×750 is ideal), `.jpg` for screenshots, `.svg` for drawn art.
 - `index.html`: layout and styles. Change it only when the design itself changes.
+- `months/`: one 4K landscape per month plus `text.js` (vector outlines of each month's word).
 
 ## Add a project
 
@@ -40,8 +41,9 @@ Current: LinkedIn linkedin.com/in/njauyeung, email njauyeung@gmail.com, Calendly
 ## Rules
 
 - Never fabricate: descriptions come from the project's README, its live site, or what Nathan says.
-- Keep the look: dark hero with drifting blue/violet light, centred all-caps PROJECTS, Nathan's name as a bold subtitle, icon-only LinkedIn / email / calendar buttons (no labels); then "What I've built, and what's next." over a 3-column card grid (2 on tablet, 1 on phone) on Eggshell #F3EFE7, every card exactly the same width and height. Arial only; Electric Blue #2F5CFF accent.
-- Cards show cover, bold name and description only: no topic chips, no arrow buttons. Cover labels ("3rd place", "Coming soon") and the Sobolev play button stay.
-- Desktop cursor effect is a soft glow plus ring only. No sparkles or particle trails (Nathan removed them). No tools marquee, no contact section, no footer name.
+- Keep the look (Concept A "Studio", Dec 2026): white page with a fixed header (Nathan's full name left; icon-only LinkedIn / email / calendar right, from SOCIALS), a percent preloader, then the month intro: this month's landscape seen through a wide, softly breathing centred blob that holds the whole month word; scrolling straight down opens the blob to full screen and "Selected Work" fades up over the picture. Then a staggered 3-column grid on black (2 on tablet, 1 on phone): cover, Clash Display name, one-line description, no category labels. Nothing below the grid. "Scroll down" is text only, bottom right. Fonts: Clash Display + Satoshi from Fontshare. Accent Electric Blue #2F5CFF.
+- The month follows Eastern time (America/Toronto) and changes at 12:00 a.m. ET on the 1st; an open page re-checks every minute. `?month=may` previews any month.
+- `months/<month>.jpg` are 4K photos with the original word painted out; `months/text.js` holds each word as vector outlines drawn on top so the letters stay sharp at any zoom. To change a month, replace both (the tracing pipeline lives in Nathan's workspace, `00. Outputs/04. Other/Claude/2026-12-01 - Site concepts/`).
+- No sideways drift or zoom in the intro, no tagline, the blob does not follow the mouse, no white bars around the photo. No sparkles or particle trails, no tools marquee, no contact section, no footer.
 - Before pushing, open the page in a browser and check the new card renders, its link or video opens, and nothing logs an error.
 - A local copy of the site is kept in Nathan's career workspace under `00. Outputs/04. Other/Claude/2026-11-29 - GitHub projects page/`; update it alongside the repo.
