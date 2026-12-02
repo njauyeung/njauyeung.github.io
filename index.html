@@ -15,6 +15,7 @@
   */
   :root { --ink: #0A0A0A; --paper: #FFFFFF; --blue: #2F5CFF; }
   * { box-sizing: border-box; margin: 0; min-width: 0; }
+  html { scroll-behavior: smooth; }
   body { background: var(--ink); color: var(--ink); font: 16px/1.55 Satoshi, Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
   body.loading { overflow: hidden; }
   a { color: inherit; text-decoration: none; }
@@ -40,16 +41,17 @@
   .book svg { width: 16px; height: 16px; fill: currentColor; }
 
   /* ---------- intro: this month's landscape through a liquid lens ---------- */
-  .intro { position: relative; height: 190vh; height: 190svh; background: #fff; }
-  .intro .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .intro { position: relative; height: 100vh; height: 100svh; background: #fff; }
+  /* white-to-black bar at the foot of the intro: hidden at rest, grows as you scroll (height set in JS) */
+  .fadebar { position: absolute; left: 0; right: 0; bottom: 0; height: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(10,10,10,0.000) 0%, rgba(10,10,10,0.001) 5%, rgba(10,10,10,0.009) 10%, rgba(10,10,10,0.027) 15%, rgba(10,10,10,0.058) 20%, rgba(10,10,10,0.104) 25%, rgba(10,10,10,0.163) 30%, rgba(10,10,10,0.235) 35%, rgba(10,10,10,0.317) 40%, rgba(10,10,10,0.407) 45%, rgba(10,10,10,0.500) 50%, rgba(10,10,10,0.593) 55%, rgba(10,10,10,0.683) 60%, rgba(10,10,10,0.765) 65%, rgba(10,10,10,0.837) 70%, rgba(10,10,10,0.896) 75%, rgba(10,10,10,0.942) 80%, rgba(10,10,10,0.973) 85%, rgba(10,10,10,0.991) 90%, rgba(10,10,10,0.999) 95%, rgba(10,10,10,1.000) 100%); }
+  .intro .stick { position: relative; height: 100%; overflow: hidden; background: #fff; }
   .intro svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .intro .fade { position: absolute; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; }
-  .cue { position: absolute; right: 28px; bottom: 26px; z-index: 2; font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #000; transition: opacity .3s; }
+  .cue { position: absolute; right: 28px; bottom: 22px; z-index: 2; font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #fff; mix-blend-mode: difference; text-decoration: none; padding: 10px 0; transition: opacity .3s; }
+  .cue:hover, .cue:focus-visible { text-decoration: underline; text-underline-offset: 4px; outline: none; }
 
   /* ---------- work (grid only) ---------- */
-  /* the work slides up over the pinned picture through a soft fade, so there is no hard edge */
-  .work { background: linear-gradient(180deg, rgba(10,10,10,0) 0, rgba(10,10,10,.55) 22vh, var(--ink) 48vh); color: #fff; padding: 52vh 28px 120px; margin-top: -55vh; position: relative; z-index: 2; }
-  @supports (height: 1svh) { .work { background: linear-gradient(180deg, rgba(10,10,10,0) 0, rgba(10,10,10,.55) 22svh, var(--ink) 48svh); padding-top: 52svh; margin-top: -55svh; } }
+  .work { background: var(--ink); color: #fff; padding: 56px 28px 120px; position: relative; z-index: 2; }
   .work h2 { font-size: clamp(48px, 9vw, 132px); line-height: .85; margin-bottom: 56px; }
   .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; }
   .tile { display: block; }
@@ -104,11 +106,12 @@
         </mask>
       </defs>
       <g mask="url(#m)">
-        <rect class="fit" width="1280" height="800" fill="#fff"/>
+        <rect class="fit" width="1280" height="800" fill="#0A0A0A"/>
         <g id="artWrap"><svg id="art" x="0" y="0" width="1280" height="800" preserveAspectRatio="xMidYMid slice" overflow="visible"></svg></g>
       </g>
     </svg>
-    <span class="cue" id="cue">Scroll down</span>
+    <div class="fadebar" id="fadebar"></div>
+    <a class="cue" id="cue" href="#work">Scroll down</a>
   </div>
 </section>
 
@@ -184,11 +187,10 @@
 
   // ---------- intro ----------
   // The drawing area always matches the screen's shape (1280 units wide, as tall as the screen needs), so nothing is
-  // cropped on a phone. On wide screens the photo fills the screen from the start, exactly as before. On tall, narrow
-  // screens the photo starts smaller so the whole month word and blob fit, then grows to fill the screen as the blob
-  // opens. Scrolling straight down opens the blob, and the work fades up over the picture.
+  // cropped on a phone; on tall screens the photo is shown smaller so the whole month word fits inside the blob.
+  // The blob never zooms; a short white-to-black bar at the foot of the screen leads into the work.
   const goo = document.getElementById("goo"), g = document.getElementById("blobs"), intro = document.getElementById("top");
-  const stick = intro.querySelector(".stick"), cue = document.getElementById("cue"), wrap = document.getElementById("artWrap"), art = document.getElementById("art");
+  const fadebar = document.getElementById("fadebar"), stick = intro.querySelector(".stick"), cue = document.getElementById("cue"), wrap = document.getElementById("artWrap"), art = document.getElementById("art");
   const B = [{ x: 0, y: 0, r: 205, ax: 8, ay: 6, s: .4 }, { x: -185, y: -5, r: 175, ax: 10, ay: 8, s: .5 }, { x: 185, y: 5, r: 175, ax: 10, ay: 8, s: .37 },
              { x: -350, y: 0, r: 145, ax: 8, ay: 8, s: .61 }, { x: 350, y: 0, r: 145, ax: 8, ay: 8, s: .83 },
              { x: -80, y: -85, r: 115, ax: 8, ay: 6, s: .7 }, { x: 60, y: 100, r: 130, ax: 8, ay: 6, s: .55 }, { x: -220, y: 70, r: 110, ax: 8, ay: 6, s: .45 }];
@@ -216,16 +218,20 @@
   const frame = now => {
     const dt = Math.min(now - last, 50) / 1000; last = now; if (!reduce) t += dt;
     const r = intro.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - stick.clientHeight));
-    const open = ease(clamp(p / .7));                  // fully open at 70% of the pinned scroll
-    const grow = 1 + open * growMax, cx = VW / 2, cy = VH / 2;
-    const S = sFit + (1 - sFit) * ease(clamp((open - .35) / .65));   // phones: blob opens around the word first, then the photo grows to fill the screen
+    // no zoom: the blob and photo stay put; the white page fades to black as you scroll, then the work rises out of it
+    const open = 0, grow = 1, cx = VW / 2, cy = VH / 2, S = sFit;
+    // bar: nothing at rest; it appears with the first scroll and grows to 65% as the first ~55% of the screen scrolls away
+    const x = clamp(scrollY / (stick.clientHeight * .55)), sp = 1 - Math.pow(1 - x, 2.2);   // grows straight away, settles gently
+    fadebar.style.height = (stick.clientHeight * .65 * sp).toFixed(1) + "px";
+    cue.style.opacity = scrollY > 40 ? 0 : 1; cue.style.pointerEvents = scrollY > 40 ? "none" : "";
     wrap.setAttribute("transform", S < .999 ? `translate(${cx} ${cy}) scale(${S.toFixed(4)}) translate(${-cx} ${-cy})` : "");
+
     const k = VH > VW ? 1.15 : 1;                      // a slightly fuller blob on tall screens, for tall words like May
     B.forEach((b, i) => {
       const x = cx + b.x * k + Math.sin(t * b.s * 2 + i) * b.ax * (1 - open), y = cy + b.y * k + Math.cos(t * b.s * 2.3 + i) * b.ay * (1 - open);
       C[i].setAttribute("cx", x.toFixed(1)); C[i].setAttribute("cy", y.toFixed(1)); C[i].setAttribute("r", (b.r * k * grow * (1 + .05 * Math.sin(t * 1.6 + i) * (1 - open))).toFixed(1));
     });
-    cue.style.opacity = p > .03 ? 0 : 1;
+    
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
