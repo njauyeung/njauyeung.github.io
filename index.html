@@ -30,12 +30,14 @@
   .loader.gone { opacity: 0; }
 
   /* ---------- header: name + contact ---------- */
-  .nav { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 28px; mix-blend-mode: difference; color: #fff; }
+  .nav { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 28px; color: #0A0A0A; transition: color .25s; }
+  .nav.dark { color: #fff; }
   .nav .name { font: 700 clamp(16px, 1.8vw, 22px)/1 "Clash Display", "Arial Black", sans-serif; letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; }
   .nav .contact { display: flex; align-items: center; gap: 8px; }
   .icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid currentColor; transition: background .2s, color .2s; }
   .icon svg { width: 18px; height: 18px; fill: currentColor; }
-  .icon:hover, .icon:focus-visible { background: #fff; color: #000; outline: none; }
+  .icon:hover, .icon:focus-visible { background: #0A0A0A; color: #fff; outline: none; }
+  .nav.dark .icon:hover, .nav.dark .icon:focus-visible { background: #fff; color: #0A0A0A; }
   .book { height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 18px; border-radius: 999px; background: #fff; color: #000; font-weight: 700; font-size: 14px; white-space: nowrap; transition: transform .2s; }
   .book:hover, .book:focus-visible { transform: translateY(-1px); outline: none; }
   .book svg { width: 16px; height: 16px; fill: currentColor; }
@@ -43,15 +45,15 @@
   /* ---------- intro: this month's landscape through a liquid lens ---------- */
   .intro { position: relative; height: 100vh; height: 100svh; background: #fff; }
   /* white-to-black bar at the foot of the intro: hidden at rest, grows as you scroll (height set in JS) */
-  .fadebar { position: absolute; left: 0; right: 0; bottom: 0; height: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(10,10,10,0.000) 0%, rgba(10,10,10,0.001) 5%, rgba(10,10,10,0.009) 10%, rgba(10,10,10,0.027) 15%, rgba(10,10,10,0.058) 20%, rgba(10,10,10,0.104) 25%, rgba(10,10,10,0.163) 30%, rgba(10,10,10,0.235) 35%, rgba(10,10,10,0.317) 40%, rgba(10,10,10,0.407) 45%, rgba(10,10,10,0.500) 50%, rgba(10,10,10,0.593) 55%, rgba(10,10,10,0.683) 60%, rgba(10,10,10,0.765) 65%, rgba(10,10,10,0.837) 70%, rgba(10,10,10,0.896) 75%, rgba(10,10,10,0.942) 80%, rgba(10,10,10,0.973) 85%, rgba(10,10,10,0.991) 90%, rgba(10,10,10,0.999) 95%, rgba(10,10,10,1.000) 100%); }
+  .fadebar { position: absolute; left: 0; right: 0; bottom: -2px; height: 65%; transform: scaleY(0); transform-origin: 50% 100%; will-change: transform; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(10,10,10,0.000) 0%, rgba(10,10,10,0.001) 5%, rgba(10,10,10,0.009) 10%, rgba(10,10,10,0.027) 15%, rgba(10,10,10,0.058) 20%, rgba(10,10,10,0.104) 25%, rgba(10,10,10,0.163) 30%, rgba(10,10,10,0.235) 35%, rgba(10,10,10,0.317) 40%, rgba(10,10,10,0.407) 45%, rgba(10,10,10,0.500) 50%, rgba(10,10,10,0.593) 55%, rgba(10,10,10,0.683) 60%, rgba(10,10,10,0.765) 65%, rgba(10,10,10,0.837) 70%, rgba(10,10,10,0.896) 75%, rgba(10,10,10,0.942) 80%, rgba(10,10,10,0.973) 85%, rgba(10,10,10,0.991) 90%, rgba(10,10,10,0.999) 95%, rgba(10,10,10,1.000) 100%); }
   .intro .stick { position: relative; height: 100%; overflow: hidden; background: #fff; }
   .intro svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .intro .fade { position: absolute; inset: 0; background: var(--ink); opacity: 0; pointer-events: none; }
-  .cue { position: absolute; right: 28px; bottom: 22px; z-index: 2; font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #fff; mix-blend-mode: difference; text-decoration: none; padding: 10px 0; transition: opacity .3s; }
+  .cue { position: absolute; right: 28px; bottom: 22px; z-index: 2; font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #0A0A0A; text-decoration: none; padding: 10px 0; transition: opacity .3s; }
   .cue:hover, .cue:focus-visible { text-decoration: underline; text-underline-offset: 4px; outline: none; }
 
   /* ---------- work (grid only) ---------- */
-  .work { background: var(--ink); color: #fff; padding: 56px 28px 120px; position: relative; z-index: 2; }
+  .work { background: var(--ink); color: #fff; padding: 56px 28px 120px; margin-top: -1px; position: relative; z-index: 2; }
   .work h2 { font-size: clamp(48px, 9vw, 132px); line-height: .85; margin-bottom: 56px; }
   .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; }
   .tile { display: block; }
@@ -157,6 +159,8 @@
   const torontoMonth = () => +new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", month: "numeric" }).format(new Date()) - 1;
   const pickMonth = () => MONTHS.includes(q) ? MONTHS.indexOf(q) : (q >= 1 && q <= 12 ? q - 1 : torontoMonth());
   let shown = -1;
+  // phones and other small or touch screens get the 1920 px photo (still sharp there, far lighter); the word is vector either way
+  const SMALL = matchMedia("(hover: none), (pointer: coarse)").matches || screen.width * (devicePixelRatio || 1) < 2200;
   const paintMonth = () => {
     const mi = pickMonth(); if (mi === shown) return; shown = mi;
     const name = MONTHS[mi], T = (window.MONTH_TEXT || {})[name], art = document.getElementById("art");
@@ -164,7 +168,7 @@
       const f = T.fill, grad = typeof f === "object";
       art.setAttribute("viewBox", `0 0 ${T.w} ${T.h}`);
       art.innerHTML = (grad ? `<defs><linearGradient id="mg" gradientUnits="userSpaceOnUse" x1="0" y1="${f.y1}" x2="0" y2="${f.y2}"><stop offset="0" stop-color="${f.top}"/><stop offset="1" stop-color="${f.bottom}"/></linearGradient></defs>` : "") +
-        `<image href="months/${name}.jpg" width="${T.w}" height="${T.h}"/><path fill="${grad ? "url(#mg)" : f}" fill-rule="evenodd" d="${T.d}"/>`;
+        `<image href="months/${SMALL ? "sm/" : ""}${name}.jpg" width="${T.w}" height="${T.h}"/><path fill="${grad ? "url(#mg)" : f}" fill-rule="evenodd" d="${T.d}"/>`;
     } else {
       art.setAttribute("viewBox", "0 0 1280 800");
       art.innerHTML = `<image href="months/${name}.jpg" width="1280" height="800" preserveAspectRatio="xMidYMid slice"/>`;
@@ -186,55 +190,65 @@
   }
 
   // ---------- intro ----------
-  // The drawing area always matches the screen's shape (1280 units wide, as tall as the screen needs), so nothing is
-  // cropped on a phone; on tall screens the photo is shown smaller so the whole month word fits inside the blob.
-  // The blob never zooms; a short white-to-black bar at the foot of the screen leads into the work.
+  // The drawing area matches the screen's shape (1280 units wide, as tall as the screen needs), so nothing is cropped
+  // on a phone. The blob and photo never move with the scroll. Performance rules, so phones scroll smoothly:
+  //  - the blob is drawn once and never redrawn (a still shape lets the browser keep it cached while scrolling)
+  //  - layout is re-measured only when the screen's width (or a big height change) actually happens, never on the
+  //    phone address bar showing/hiding
+  //  - the bottom gradient grows with a GPU transform, updated once per scrolled frame, not every frame
   const goo = document.getElementById("goo"), g = document.getElementById("blobs"), intro = document.getElementById("top");
   const fadebar = document.getElementById("fadebar"), stick = intro.querySelector(".stick"), cue = document.getElementById("cue"), wrap = document.getElementById("artWrap"), art = document.getElementById("art");
+  const nav = document.querySelector(".nav");
+  const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
   const B = [{ x: 0, y: 0, r: 205, ax: 8, ay: 6, s: .4 }, { x: -185, y: -5, r: 175, ax: 10, ay: 8, s: .5 }, { x: 185, y: 5, r: 175, ax: 10, ay: 8, s: .37 },
              { x: -350, y: 0, r: 145, ax: 8, ay: 8, s: .61 }, { x: 350, y: 0, r: 145, ax: 8, ay: 8, s: .83 },
              { x: -80, y: -85, r: 115, ax: 8, ay: 6, s: .7 }, { x: 60, y: 100, r: 130, ax: 8, ay: 6, s: .55 }, { x: -220, y: 70, r: 110, ax: 8, ay: 6, s: .45 }];
   g.innerHTML = B.map(() => "<circle/>").join("");
   const C = [...g.children];
-  const VW = 1280; let VH = 800, sFit = 1, growMax = 3.2;
+  const VW = 1280; let VH = 800, S = 1, k = 1, lastW = 0, lastH = 0;
+  const DESK = .72;                                   // desktop: blob and word at ~72% of their original size
   const layout = () => {
-    VH = Math.round(VW * stick.clientHeight / Math.max(1, stick.clientWidth));
+    const w = stick.clientWidth, h = stick.clientHeight;
+    if (w === lastW && Math.abs(h - lastH) < 140) return;   // ignore the phone address bar
+    lastW = w; lastH = h;
+    VH = Math.round(VW * h / Math.max(1, w));
     goo.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
     goo.querySelectorAll(".fit").forEach(r => { r.setAttribute("width", VW); r.setAttribute("height", VH); });
     const m = document.getElementById("m"); m.setAttribute("width", VW); m.setAttribute("height", VH);
     art.setAttribute("width", VW); art.setAttribute("height", VH);
-    // how wide the month word is when the photo fills the screen; shrink the photo at rest if the word wouldn't fit
-    sFit = 1;
+    // shrink the photo if the month word wouldn't fit; on wide screens also apply the desktop size
+    let sFit = 1;
     const T = (window.MONTH_TEXT || {})[MONTHS[shown]], path = art.querySelector("path");
-    if (T && path) {
-      const bb = path.getBBox(), cover = Math.max(VW / T.w, VH / T.h);
-      sFit = Math.min(1, (VW * .66) / (bb.width * cover));
-    }
-    growMax = Math.max(3.2, Math.hypot(VW / 2, VH / 2) / 205 * 1.08 - 1);
-  };
-  layout(); addEventListener("resize", layout);
-  const repaint = paintMonth; setInterval(() => { const was = shown; repaint(); if (shown !== was) layout(); }, 60000);
-  let t = 0, last = performance.now();
-  const frame = now => {
-    const dt = Math.min(now - last, 50) / 1000; last = now; if (!reduce) t += dt;
-    const r = intro.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - stick.clientHeight));
-    // no zoom: the blob and photo stay put; the white page fades to black as you scroll, then the work rises out of it
-    const open = 0, grow = 1, cx = VW / 2, cy = VH / 2, S = sFit;
-    // bar: nothing at rest; it appears with the first scroll and grows to 65% as the first ~55% of the screen scrolls away
-    const x = clamp(scrollY / (stick.clientHeight * .55)), sp = 1 - Math.pow(1 - x, 2.2);   // grows straight away, settles gently
-    fadebar.style.height = (stick.clientHeight * .65 * sp).toFixed(1) + "px";
-    cue.style.opacity = scrollY > 40 ? 0 : 1; cue.style.pointerEvents = scrollY > 40 ? "none" : "";
+    if (T && path) { const bb = path.getBBox(), cover = Math.max(VW / T.w, VH / T.h); sFit = Math.min(1, (VW * .66) / (bb.width * cover)); }
+    const tall = VH > VW;
+    S = tall ? sFit : Math.min(sFit, DESK);
+    k = tall ? 1.15 : DESK;
+    const cx = VW / 2, cy = VH / 2;
     wrap.setAttribute("transform", S < .999 ? `translate(${cx} ${cy}) scale(${S.toFixed(4)}) translate(${-cx} ${-cy})` : "");
-
-    const k = VH > VW ? 1.15 : 1;                      // a slightly fuller blob on tall screens, for tall words like May
-    B.forEach((b, i) => {
-      const x = cx + b.x * k + Math.sin(t * b.s * 2 + i) * b.ax * (1 - open), y = cy + b.y * k + Math.cos(t * b.s * 2.3 + i) * b.ay * (1 - open);
-      C[i].setAttribute("cx", x.toFixed(1)); C[i].setAttribute("cy", y.toFixed(1)); C[i].setAttribute("r", (b.r * k * grow * (1 + .05 * Math.sin(t * 1.6 + i) * (1 - open))).toFixed(1));
-    });
-    
-    requestAnimationFrame(frame);
+    drawBlob(0);
   };
-  requestAnimationFrame(frame);
+  const drawBlob = t => {
+    const cx = VW / 2, cy = VH / 2;
+    B.forEach((b, i) => {
+      const x = cx + b.x * k + Math.sin(t * b.s * 2 + i) * b.ax * k, y = cy + b.y * k + Math.cos(t * b.s * 2.3 + i) * b.ay * k;
+      C[i].setAttribute("cx", x.toFixed(1)); C[i].setAttribute("cy", y.toFixed(1)); C[i].setAttribute("r", (b.r * k * (1 + .05 * Math.sin(t * 1.6 + i))).toFixed(1));
+    });
+  };
+  layout(); addEventListener("resize", layout, { passive: true });
+  setInterval(() => { const was = shown; paintMonth(); if (shown !== was) { lastW = 0; layout(); } }, 60000);
+
+  // scroll: grow the bottom gradient (transform only), fade the cue, switch the header colour over the dark work
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const h = stick.clientHeight, y = window.scrollY;
+    const x = clamp(y / (h * .55)), sp = 1 - Math.pow(1 - x, 2.2);
+    fadebar.style.transform = `scaleY(${sp.toFixed(4)})`;
+    const showCue = y <= 40; cue.style.opacity = showCue ? 1 : 0; cue.style.pointerEvents = showCue ? "" : "none";
+    nav.classList.toggle("dark", y > h * .62);
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
 
   // ---------- reveals ----------
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
