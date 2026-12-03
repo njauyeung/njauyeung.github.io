@@ -43,7 +43,7 @@ window.PROJECTS = [
   {
     name: "UI/UX Library",
     description: "A live catalogue of UI components, charts and fonts to build from.",
-    cover: "covers/ui-ux-library.jpg",
+    cover: "covers/ui-ux-library.jpg?v=2",
     link: "https://njauyeung.github.io/ui-ux-library/"
   }
 ];
