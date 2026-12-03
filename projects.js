@@ -39,6 +39,12 @@ window.PROJECTS = [
     description: "Daily market dashboard, commentary and screener research, refreshed automatically every weekday.",
     cover: "covers/market-research.jpg",
     link: "https://njauyeung.github.io/market-research/"
+  },
+  {
+    name: "UI/UX Library",
+    description: "A live catalogue of UI components, charts and fonts to build from.",
+    cover: "covers/ui-ux-library.jpg",
+    link: "https://njauyeung.github.io/ui-ux-library/"
   }
 ];
 
