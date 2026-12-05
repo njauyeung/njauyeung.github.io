@@ -10,10 +10,10 @@ window.PROJECTS = [
     link: "https://somniamagna.ca"
   },
   {
-    name: "Bookshelf",
-    description: "Some of the things I'm reading, and some of the things I've read.",
-    cover: "covers/virtual-bookshelf.jpg?v=5",
-    link: "https://njauyeung.github.io/virtual-bookshelf/"
+    name: "Market Research",
+    description: "Daily market dashboard, commentary and screener research, refreshed automatically every weekday.",
+    cover: "covers/market-research.jpg?v=2",
+    link: "https://njauyeung.github.io/market-research/"
   },
   {
     name: "Sobolev",
@@ -23,26 +23,26 @@ window.PROJECTS = [
     tag: "3rd place"
   },
   {
-    name: "MRKR",
-    description: "Voice-first podcast notes: pause, clip and timestamp ideas.",
-    cover: "covers/mrkr.jpg?v=2",
-    link: "https://njauyeung.github.io/x26-hackathon/"
-  },
-  {
     name: "Sports Analysis",
     description: "Monte Carlo NBA and NCAAB simulations with Kelly sizing.",
     cover: "covers/sports-analysis.jpg?v=3",
     link: "https://nba-bet.streamlit.app"
   },
   {
-    name: "Market Research",
-    description: "Daily market dashboard, commentary and screener research, refreshed automatically every weekday.",
-    cover: "covers/market-research.jpg",
-    link: "https://njauyeung.github.io/market-research/"
+    name: "MRKR",
+    description: "Voice-first podcast notes: pause, clip and timestamp ideas.",
+    cover: "covers/mrkr.jpg?v=2",
+    link: "https://njauyeung.github.io/x26-hackathon/"
+  },
+  {
+    name: "Bookshelf",
+    description: "Some of the things I'm reading, and some of the things I've read.",
+    cover: "covers/virtual-bookshelf.jpg?v=5",
+    link: "https://njauyeung.github.io/virtual-bookshelf/"
   },
   {
     name: "UI/UX Library",
-    description: "A live catalogue of UI components, charts and fonts to build from.",
+    description: "A curated library (with credit) of UI components, charts and fonts I've found.",
     cover: "covers/ui-ux-library.jpg?v=2",
     link: "https://njauyeung.github.io/ui-ux-library/"
   }
