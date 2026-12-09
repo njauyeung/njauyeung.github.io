@@ -4,12 +4,6 @@
 // "youtube" is the video id (the part after youtu.be/); the card plays it in a popup.
 window.PROJECTS = [
   {
-    name: "Somnia Magna",
-    description: "A photo map of curated experiences and travels.",
-    cover: "covers/somnia-magna.jpg",
-    link: "https://somniamagna.ca"
-  },
-  {
     name: "Market Research",
     description: "Daily market dashboard, commentary and screener research, refreshed automatically every weekday.",
     cover: "covers/market-research.jpg?v=2",
@@ -21,6 +15,12 @@ window.PROJECTS = [
     cover: "covers/sobolev.jpg",
     youtube: "w0KGDXar9Bo",
     tag: "3rd place"
+  },
+  {
+    name: "Somnia Magna",
+    description: "A photo map of curated experiences and travels.",
+    cover: "covers/somnia-magna.jpg",
+    link: "https://somniamagna.ca"
   },
   {
     name: "Sports Analysis",
