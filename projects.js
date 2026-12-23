@@ -42,15 +42,9 @@ window.PROJECTS = [
   },
   {
     name: "UI/UX Library",
-    description: "A curated library (with credit) of UI components, charts and fonts I've found.",
+    description: "A curated library (with credit) of UI components, charts, transitions and fonts I've found.",
     cover: "covers/ui-ux-library.jpg?v=2",
     link: "https://njauyeung.github.io/ui-ux-library/"
-  },
-  {
-    name: "Transitions",
-    description: "Eight high-craft micro-interactions, rebuilt live: toggles, menus, loaders and more.",
-    cover: "covers/transitions.jpg",
-    link: "https://njauyeung.github.io/ui-ux-library/transitions/"
   }
 ];
 
