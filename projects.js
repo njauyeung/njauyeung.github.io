@@ -55,3 +55,6 @@ window.SOCIALS = {
   email: "njauyeung@gmail.com",
   calendly: "https://calendly.com/njauyeung/new-meeting-2"
 };
+
+// Where the sign-up form sends. Empty hides the form. Setup: signup/README.md
+window.SIGNUP_URL = "";
