@@ -19,8 +19,8 @@ export function read(body) {
     if (!m) return { error: "Use your LinkedIn profile link, like linkedin.com/in/yourname, or leave it empty." };
     p.linkedin = `https://www.linkedin.com/in/${m[1]}`;
   }
-  if (!p.building) return { error: "Add a line about what you're building." };
-  if (body.agree !== true) return { error: "Tick the box so I can email you." };
+  if (!p.building) return { error: "Add a line about what you're working on." };
+  if (body.agree !== true) return { error: "Something was missing. Try again." };
   return { person: p };
 }
 
@@ -45,7 +45,7 @@ async function saveToAttio(p, day, token) {
     id = made.data.id.record_id;
   }
   await call(`${api}/notes`, token, "POST", { data: { parent_object: "people", parent_record_id: id, title: `${day} - Sign-up`, format: "plaintext",
-    content: `Signed up on ${ORIGIN}\nName given: ${p.name}\nLinkedIn given: ${p.linkedin || "none"}\nBuilding: ${p.building}\nTicked the box agreeing to be emailed by Nathan on ${day}.` } });
+    content: `Signed up on ${ORIGIN}\nName given: ${p.name}\nLinkedIn given: ${p.linkedin || "none"}\nBuilding: ${p.building}\nSent the form, which says they agree to be emailed by Nathan, on ${day}.` } });
   return { id, known };
 }
 
