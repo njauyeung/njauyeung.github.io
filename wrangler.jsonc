@@ -1,0 +1,10 @@
+{
+  // The whole site on one Cloudflare Worker: the page as static files, and the form at /join.
+  "name": "njauyeung",
+  "main": "signup/worker.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/join"] },
+  // 5 tries a minute from one address
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } }]
+}

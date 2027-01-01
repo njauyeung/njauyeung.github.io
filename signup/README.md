@@ -1,6 +1,6 @@
 # Sign-up form receiver
 
-GitHub Pages can only show the form. It can't keep what people type, and a page can't start a GitHub Action without publishing a key anyone could copy. This small Cloudflare Worker receives the form instead and holds the keys privately.
+The site and its form run together on one free Cloudflare Worker (`wrangler.jsonc` in the repo root). Cloudflare serves the page; the Worker only runs when someone sends the form to `/join`, and it holds the keys privately.
 
 1. The visitor sends the form.
 2. The Worker saves them in Attio (Source: Sign-up) with a note of what they wrote and that they agreed to be emailed. Someone already in Attio only gets the note.
@@ -10,8 +10,10 @@ GitHub Pages can only show the form. It can't keep what people type, and a page 
 ## Set it up once
 1. **Attio key:** Workspace settings, Developers, new access token. Scopes: records read-write, object configuration read, notes read-write.
 2. **GitHub key:** a fine-grained token for `njauyeung/my-queue` only, with Contents read and write.
-3. **Cloudflare:** Workers & Pages, Create, import this repo, and set the root directory to `signup`. Under build watch paths, include only `signup/*`.
-4. In the Worker's Settings, Variables and Secrets, add `ATTIO_TOKEN` and `GITHUB_TOKEN` as secrets. Never put them in this repo: it is public.
-5. Put the Worker's web address in `projects.js` as `window.SIGNUP_URL`. The form stays hidden while that is empty.
+3. **Cloudflare:** Workers & Pages, Create, import this repo, keep the name `njauyeung`. Leave the root directory and build command empty. Every push to `main` then publishes the site.
+4. In the Worker's Settings, Variables and Secrets, add `ATTIO_TOKEN` and `GITHUB_TOKEN` as secrets. Never put them in this repo: it is public. Until they are there, sending the form shows an error.
 
+Keep GitHub Pages on. The other project pages (`njauyeung.github.io/market-research/` and so on) live there, and the form stays hidden on that copy.
+
+Preview on a computer: `npx wrangler dev`
 Test: `node signup/test/worker.test.mjs`

@@ -1,8 +1,0 @@
-{
-  "name": "projects-signup",
-  "main": "worker.js",
-  "compatibility_date": "2026-12-01",
-  "observability": { "enabled": true },
-  // 5 tries a minute from one address
-  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } }]
-}

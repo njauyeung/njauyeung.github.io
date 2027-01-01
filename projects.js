@@ -56,5 +56,5 @@ window.SOCIALS = {
   calendly: "https://calendly.com/njauyeung/new-meeting-2"
 };
 
-// Where the sign-up form sends. Empty hides the form. Setup: signup/README.md
-window.SIGNUP_URL = "";
+// Where the sign-up form sends. GitHub Pages can't receive it, so the form only shows on the Cloudflare copy. Setup: signup/README.md
+window.SIGNUP_URL = location.hostname.endsWith("github.io") ? "" : "/join";

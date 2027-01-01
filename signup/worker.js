@@ -1,6 +1,5 @@
 // Receives the projects page sign-up form. Saves the person in Attio, then leaves a task (no email address)
-// for contact-pipeline in my-queue. Secrets: ATTIO_TOKEN, GITHUB_TOKEN. Setup: README.md.
-const ORIGIN = "https://njauyeung.github.io";
+// for contact-pipeline in my-queue. Serves the rest of the site too. Secrets: ATTIO_TOKEN, GITHUB_TOKEN. Setup: README.md.
 const EMAIL = /^[^\s@<>()",;:\\]+@[^\s@<>()",;:\\]+\.[A-Za-z]{2,}$/;
 const ANY_EMAIL = /[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[A-Za-z]{2,}/g;
 
@@ -30,7 +29,7 @@ async function call(url, token, method, body, extra = {}) {
   return r.json();
 }
 
-async function saveToAttio(p, day, token) {
+async function saveToAttio(p, day, token, site) {
   const api = "https://api.attio.com/v2";
   const found = await call(`${api}/objects/people/records/query`, token, "POST", { filter: { email_addresses: p.email }, limit: 1 });
   let id = found.data[0]?.id.record_id;
@@ -40,12 +39,12 @@ async function saveToAttio(p, day, token) {
     const [first, ...rest] = p.name.split(/\s+/);
     const made = await call(`${api}/objects/people/records`, token, "POST", { data: { values: {
       name: [{ first_name: first, last_name: rest.join(" "), full_name: p.name }], email_addresses: [p.email], ...(p.linkedin && { linkedin: p.linkedin }),
-      contact_source: "Sign-up", status: "New", reach_out_reason: `Signed up on the projects page. Building: ${p.building}`.slice(0, 700), reason_date: day, reason_link: ORIGIN, outreach_channel: "Email",
+      contact_source: "Sign-up", status: "New", reach_out_reason: `Signed up on the projects page. Building: ${p.building}`.slice(0, 700), reason_date: day, reason_link: site, outreach_channel: "Email",
     } } });
     id = made.data.id.record_id;
   }
   await call(`${api}/notes`, token, "POST", { data: { parent_object: "people", parent_record_id: id, title: `${day} - Sign-up`, format: "plaintext",
-    content: `Signed up on ${ORIGIN}\nName given: ${p.name}\nLinkedIn given: ${p.linkedin || "none"}\nBuilding: ${p.building}\nSent the form, which says they agree to be emailed by Nathan, on ${day}.` } });
+    content: `Signed up on ${site}\nName given: ${p.name}\nLinkedIn given: ${p.linkedin || "none"}\nBuilding: ${p.building}\nSent the form, which says they agree to be emailed by Nathan, on ${day}.` } });
   return { id, known };
 }
 
@@ -67,10 +66,9 @@ async function leaveTask(t, token) {
 
 export default {
   async fetch(req, env) {
-    const headers = { "Access-Control-Allow-Origin": ORIGIN, "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Content-Type", Vary: "Origin" };
-    const say = (status, body) => Response.json(body, { status, headers });
-    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
-    if (req.method !== "POST" || req.headers.get("Origin") !== ORIGIN) return say(403, { error: "Not allowed." });
+    const url = new URL(req.url), say = (status, body) => Response.json(body, { status });
+    if (url.pathname !== "/join") return env.ASSETS.fetch(req);
+    if (req.method !== "POST" || req.headers.get("Origin") !== url.origin) return say(403, { error: "Not allowed." }); // only this site's own page
     if (env.LIMIT && !(await env.LIMIT.limit({ key: req.headers.get("CF-Connecting-IP") || "none" })).success) return say(429, { error: "Too many tries. Wait a minute and try again." });
     const text = await req.text();
     if (text.length > 5000) return say(413, { error: "That's too long." });
@@ -82,7 +80,7 @@ export default {
     if (error) return say(400, { error });
     const day = toronto(new Date());
     let saved;
-    try { saved = await saveToAttio(person, day, env.ATTIO_TOKEN); } catch (e) { console.error("attio", e.message); return say(502, { error: "That didn't save. Try again, or email me from the icon at the top." }); }
+    try { saved = await saveToAttio(person, day, env.ATTIO_TOKEN, url.origin); } catch (e) { console.error("attio", e.message); return say(502, { error: "That didn't save. Try again, or email me from the icon at the top." }); }
     try { await leaveTask(task(person, saved, day, crypto.randomUUID().slice(0, 6)), env.GITHUB_TOKEN); } catch (e) { console.error("my-queue", e.message); } // still in Attio; the daily sweep finds it there
     return say(200, { ok: true });
   },
