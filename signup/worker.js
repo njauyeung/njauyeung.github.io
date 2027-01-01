@@ -1,13 +1,14 @@
-// Receives the projects page sign-up form. Saves the person in Attio, then leaves a task (no email address)
-// for contact-pipeline in my-queue. Serves the rest of the site too. Secrets: ATTIO_TOKEN, GITHUB_TOKEN. Setup: README.md.
+// Runs the projects page on Cloudflare. Three jobs, in this order:
+// 1. /join: the sign-up form. Saves a backup in D1, then the person in Attio.
+// 2. /market-research/ and the other projects below: shows the GitHub Pages copy under this address.
+// 3. Every hour: sends Attio any sign-up it missed.
+// Secret: ATTIO_TOKEN. Setup: README.md.
+const PROJECTS = ["market-research", "podcast-voice-agent", "virtual-bookshelf", "ui-ux-library"]; // repos shown from GitHub Pages
+const PAGES = "https://njauyeung.github.io";
 const EMAIL = /^[^\s@<>()",;:\\]+@[^\s@<>()",;:\\]+\.[A-Za-z]{2,}$/;
-const ANY_EMAIL = /[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[A-Za-z]{2,}/g;
 
 const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, " ").trim().slice(0, max);
-const hide = s => s.replace(ANY_EMAIL, "[address in Attio]");
-const slug = s => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40).replace(/-$/, "");
 const toronto = d => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto" }).format(d);
-const plusDays = (day, n) => new Date(Date.parse(day + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 
 export function read(body) {
   const p = { name: clean(body.name, 80).replace(/\n/g, " "), email: clean(body.email, 200).toLowerCase(), linkedin: clean(body.linkedin, 200), building: clean(body.building, 600) };
@@ -23,65 +24,89 @@ export function read(body) {
   return { person: p };
 }
 
-async function call(url, token, method, body, extra = {}) {
-  const r = await fetch(url, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...extra }, body: JSON.stringify(body) });
-  if (!r.ok) throw new Error(`${new URL(url).host} ${method} ${r.status}`); // never the reply text: it can hold the address
+/* ---------- Attio ---------- */
+async function attio(path, token, body) {
+  const r = await fetch("https://api.attio.com/v2" + path, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(`attio ${path} ${r.status}`); // never the reply text: it can hold the address
   return r.json();
 }
 
-async function saveToAttio(p, day, token, site) {
-  const api = "https://api.attio.com/v2";
-  const found = await call(`${api}/objects/people/records/query`, token, "POST", { filter: { email_addresses: p.email }, limit: 1 });
+async function saveToAttio(p, token) {
+  const found = await attio("/objects/people/records/query", token, { filter: { email_addresses: p.email }, limit: 1 });
   let id = found.data[0]?.id.record_id;
-  const known = Boolean(id);
   // Anyone can type anyone's address, so a person already in Attio only gets a note. Their fields are never changed from here.
-  if (!known) {
+  if (!id) {
     const [first, ...rest] = p.name.split(/\s+/);
-    const made = await call(`${api}/objects/people/records`, token, "POST", { data: { values: {
+    const made = await attio("/objects/people/records", token, { data: { values: {
       name: [{ first_name: first, last_name: rest.join(" "), full_name: p.name }], email_addresses: [p.email], ...(p.linkedin && { linkedin: p.linkedin }),
-      contact_source: "Sign-up", status: "New", reach_out_reason: `Signed up on the projects page. Building: ${p.building}`.slice(0, 700), reason_date: day, reason_link: site, outreach_channel: "Email",
+      contact_source: "Sign-up", status: "New", reach_out_reason: `Signed up on the projects page. Building: ${p.building}`.slice(0, 700), reason_date: p.day, reason_link: p.site, outreach_channel: "Email",
     } } });
     id = made.data.id.record_id;
   }
-  await call(`${api}/notes`, token, "POST", { data: { parent_object: "people", parent_record_id: id, title: `${day} - Sign-up`, format: "plaintext",
-    content: `Signed up on ${site}\nName given: ${p.name}\nLinkedIn given: ${p.linkedin || "none"}\nBuilding: ${p.building}\nSent the form, which says they agree to be emailed by Nathan, on ${day}.` } });
-  return { id, known };
+  await attio("/notes", token, { data: { parent_object: "people", parent_record_id: id, title: `${p.day} - Sign-up`, format: "plaintext",
+    content: `Signed up on ${p.site}\nName given: ${p.name}\nLinkedIn given: ${p.linkedin || "none"}\nBuilding: ${p.building}\nSent the form, which says they agree to be emailed by Nathan, on ${p.day}.` } });
+  return id;
 }
 
-export function task(p, saved, day, unique) {
-  const id = `${day}-new-sign-up-${slug(p.name) || "someone"}-${unique}`;
-  return { schema: 1, id, from: "projects-page", to: "contact-pipeline", sent_by: "claude", title: hide(`New sign-up: ${p.name}`),
-    action: "Work this person as a sign-up (lane C in contact-pipeline's skill). Finished means their Attio record is filled in and an intro email is handed to email-outreach.",
-    status: "open", added: day, expires: plusDays(day, 14), started: null, started_by: null, link: p.linkedin || null, notes: null, ref: `signup:${saved.id}:${day}`, parent: null, step: 1,
-    details: { attio_record_id: saved.id, already_in_attio: saved.known, building: hide(p.building) } };
+/* ---------- D1: the backup copy ---------- */
+const TABLE = "CREATE TABLE IF NOT EXISTS signups (id TEXT PRIMARY KEY, day TEXT, site TEXT, name TEXT, email TEXT, linkedin TEXT, building TEXT, attio_id TEXT, tries INTEGER DEFAULT 0)";
+async function backUp(db, id, p) {
+  await db.prepare(TABLE).run();
+  await db.prepare("INSERT INTO signups (id, day, site, name, email, linkedin, building) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(id, p.day, p.site, p.name, p.email, p.linkedin, p.building).run();
+}
+const inAttio = (db, id, attioId) => db.prepare("UPDATE signups SET attio_id = ? WHERE id = ?").bind(attioId, id).run();
+
+async function retry(env) {
+  await env.DB.prepare(TABLE).run();
+  const { results } = await env.DB.prepare("SELECT * FROM signups WHERE attio_id IS NULL AND tries < 72 ORDER BY day LIMIT 10").all();
+  for (const p of results) {
+    await env.DB.prepare("UPDATE signups SET tries = tries + 1 WHERE id = ?").bind(p.id).run();
+    try { await inAttio(env.DB, p.id, await saveToAttio(p, env.ATTIO_TOKEN)); } catch (e) { console.error("retry", e.message); }
+  }
 }
 
-async function leaveTask(t, token) {
-  const bytes = new TextEncoder().encode(JSON.stringify(t, null, 2) + "\n");
-  const content = btoa(String.fromCharCode(...bytes));
-  const url = `https://api.github.com/repos/njauyeung/my-queue/contents/bot-queues/contact-pipeline/${t.id}.json`;
-  const go = () => call(url, token, "PUT", { message: "contact-pipeline: new sign-up", content, branch: "main" }, { "User-Agent": "projects-page-signup", Accept: "application/vnd.github+json" });
-  try { await go(); } catch { await new Promise(r => setTimeout(r, 800)); await go(); } // another bot may have pushed in the same second
+async function join(req, env, url) {
+  const say = (status, body) => Response.json(body, { status });
+  if (req.method !== "POST" || req.headers.get("Origin") !== url.origin) return say(403, { error: "Not allowed." }); // only this site's own page
+  if (env.LIMIT && !(await env.LIMIT.limit({ key: req.headers.get("CF-Connecting-IP") || "none" })).success) return say(429, { error: "Too many tries. Wait a minute and try again." });
+  const text = await req.text();
+  if (text.length > 5000) return say(413, { error: "That's too long." });
+  let body;
+  try { body = JSON.parse(text); } catch { body = null; }
+  if (!body || typeof body !== "object") return say(400, { error: "Something was missing. Try again." });
+  if (body.website) return say(200, { ok: true }); // a hidden box only bots fill in
+  const { person, error } = read(body);
+  if (error) return say(400, { error });
+  const p = { ...person, day: toronto(new Date()), site: url.origin }, id = crypto.randomUUID();
+  let kept = false, saved = false;
+  try { await backUp(env.DB, id, p); kept = true; } catch (e) { console.error("backup", e.message); }
+  try {
+    const attioId = await saveToAttio(p, env.ATTIO_TOKEN); saved = true;
+    if (kept) await inAttio(env.DB, id, attioId);
+  } catch (e) { console.error(e.message); }
+  return kept || saved ? say(200, { ok: true }) : say(502, { error: "That didn't save. Try again, or email me from the link at the top." });
+}
+
+/* ---------- projects that live on GitHub Pages ---------- */
+async function project(req, url, name) {
+  if (req.method !== "GET" && req.method !== "HEAD") return new Response("Not allowed", { status: 405 });
+  if (url.pathname === "/" + name) return Response.redirect(`${url.origin}/${name}/${url.search}`, 301);
+  const headers = new Headers();
+  for (const h of ["Accept", "Range", "If-None-Match", "If-Modified-Since"]) if (req.headers.has(h)) headers.set(h, req.headers.get(h));
+  const r = await fetch(PAGES + url.pathname + url.search, { method: req.method, headers, redirect: "manual" });
+  const to = r.headers.get("Location");
+  if (!to) return r;
+  const at = new URL(to, PAGES), out = new Headers(r.headers); // keep visitors on this address
+  out.set("Location", at.host === new URL(PAGES).host ? at.pathname + at.search : to);
+  return new Response(null, { status: r.status, headers: out });
 }
 
 export default {
   async fetch(req, env) {
-    const url = new URL(req.url), say = (status, body) => Response.json(body, { status });
-    if (url.pathname !== "/join") return env.ASSETS.fetch(req);
-    if (req.method !== "POST" || req.headers.get("Origin") !== url.origin) return say(403, { error: "Not allowed." }); // only this site's own page
-    if (env.LIMIT && !(await env.LIMIT.limit({ key: req.headers.get("CF-Connecting-IP") || "none" })).success) return say(429, { error: "Too many tries. Wait a minute and try again." });
-    const text = await req.text();
-    if (text.length > 5000) return say(413, { error: "That's too long." });
-    let body;
-    try { body = JSON.parse(text); } catch { body = null; }
-    if (!body || typeof body !== "object") return say(400, { error: "Something was missing. Try again." });
-    if (body.website) return say(200, { ok: true }); // a hidden box only bots fill in
-    const { person, error } = read(body);
-    if (error) return say(400, { error });
-    const day = toronto(new Date());
-    let saved;
-    try { saved = await saveToAttio(person, day, env.ATTIO_TOKEN, url.origin); } catch (e) { console.error("attio", e.message); return say(502, { error: "That didn't save. Try again, or email me from the icon at the top." }); }
-    try { await leaveTask(task(person, saved, day, crypto.randomUUID().slice(0, 6)), env.GITHUB_TOKEN); } catch (e) { console.error("my-queue", e.message); } // still in Attio; the daily sweep finds it there
-    return say(200, { ok: true });
+    const url = new URL(req.url), name = url.pathname.split("/")[1];
+    if (url.pathname === "/join") return join(req, env, url);
+    if (PROJECTS.includes(name)) return project(req, url, name);
+    return env.ASSETS.fetch(req);
   },
+  scheduled: (_, env) => retry(env),
 };

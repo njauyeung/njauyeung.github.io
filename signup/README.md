@@ -1,19 +1,24 @@
-# Sign-up form receiver
+# The Cloudflare side: page, sign-up form and projects
 
-The site and its form run together on one free Cloudflare Worker (`wrangler.jsonc` in the repo root). Cloudflare serves the page; the Worker only runs when someone sends the form to `/join`, and it holds the keys privately.
+One free Cloudflare Worker (`wrangler.jsonc` in the repo root, code in `worker.js`) does everything:
 
-1. The visitor sends the form.
-2. The Worker saves them in Attio (Source: Sign-up) with a note of what they wrote and that they agreed to be emailed. Someone already in Attio only gets the note.
-3. It leaves a task in `my-queue`, `bot-queues/contact-pipeline/`, with the Attio record id and no email address.
-4. contact-pipeline picks it up on its daily sweep and hands an intro email to email-outreach, for Nathan's approval.
+- **The page:** served as plain files.
+- **The form (`/join`):** saves a backup copy in the D1 database `njauyeung-signups`, then adds the person to Attio with Source "Sign-up" and a note titled "DATE - Sign-up". Someone already in Attio only gets the note. If Attio is down, an hourly run sends it later.
+- **The projects:** `/market-research/`, `/podcast-voice-agent/`, `/virtual-bookshelf/` and `/ui-ux-library/` show the GitHub Pages copy under this address. To add one, add its repo name to `PROJECTS` in `worker.js`.
+
+contact-pipeline finds sign-ups in Attio on its daily sweep. Nothing goes through my-queue.
 
 ## Set it up once
-1. **Attio key:** Workspace settings, Developers, new access token. Scopes: records read-write, object configuration read, notes read-write.
-2. **GitHub key:** a fine-grained token for `njauyeung/my-queue` only, with Contents read and write.
-3. **Cloudflare:** Workers & Pages, Create, import this repo, keep the name `njauyeung`. Leave the root directory and build command empty. Every push to `main` then publishes the site.
-4. In the Worker's Settings, Variables and Secrets, add `ATTIO_TOKEN` and `GITHUB_TOKEN` as secrets. Never put them in this repo: it is public. Until they are there, sending the form shows an error.
+1. **Attio key:** Workspace settings, Developers, New access token. Scopes: records read-write, object configuration read, notes read-write.
+2. **Cloudflare:** Workers & Pages, Create application, GitHub, this repo. Keep the name `njauyeung` and the deploy command `npx wrangler deploy`. Leave the build command empty. Save and Deploy. The database is created on this first deploy, and every push to `main` publishes from then on.
+3. In the Worker's Settings, Variables and Secrets, add `ATTIO_TOKEN` as a secret. Never put it in this repo: it is public.
 
-Keep GitHub Pages on. The other project pages (`njauyeung.github.io/market-research/` and so on) live there, and the form stays hidden on that copy.
+Until the key is there, sign-ups wait in the database and the hourly run sends them once it is added.
 
-Preview on a computer: `npx wrangler dev`
-Test: `node signup/test/worker.test.mjs`
+Keep GitHub Pages on: the projects live there. The form and the Collaborate button stay hidden on that copy.
+
+## If someone asks to be deleted
+Delete them in Attio, and in D1: `npx wrangler d1 execute njauyeung-signups --remote --command "DELETE FROM signups WHERE email = '...'"`.
+
+## Test
+`node signup/test/worker.test.mjs`. To see it on a computer: `npx wrangler dev`.

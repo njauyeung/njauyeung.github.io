@@ -1,6 +1,6 @@
 # njauyeung.github.io
 
-Project catalog for Nathan Auyeung, served by GitHub Pages.
+Project catalog for Nathan Auyeung. Served by Cloudflare, with a plain copy on GitHub Pages. Cloudflare setup: `signup/README.md`.
 
 ## Add a project
 
