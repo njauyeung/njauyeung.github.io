@@ -49,6 +49,12 @@
   .nav.dark { color: #fff; }
   .nav .name { font: 700 clamp(16px, 1.8vw, 22px)/1 "Clash Display", "Arial Black", sans-serif; letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; }
   .nav .contact { display: flex; align-items: center; }
+  /* what the page scrolls under, so nothing runs through the header: white over the intro, black over the work and the form.
+     Plain sticky blocks the same colour as the page behind them, so no edge shows and no script is needed */
+  .under { position: sticky; top: 0; z-index: 5; height: 88px; margin-bottom: -88px; pointer-events: none; background: linear-gradient(#fff 76px, rgba(255,255,255,0)); }
+  .rest { position: relative; z-index: 2; margin-top: -1px; background: var(--ink); }
+  .rest .under { background: linear-gradient(#0A0A0A 76px, rgba(10,10,10,0)); }
+
   /* three ways in: two quiet links, and one button that goes to the form at the bottom */
   .way { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; font-weight: 700; font-size: 15px; white-space: nowrap; }
   .way svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
@@ -74,7 +80,7 @@
   .cue:hover, .cue:focus-visible { text-decoration: underline; text-underline-offset: 4px; outline: none; }
 
   /* ---------- work (grid only) ---------- */
-  .work { background: var(--ink); color: #fff; padding: 56px 28px 120px; margin-top: -1px; position: relative; z-index: 2; }
+  .work { background: var(--ink); color: #fff; padding: 90px 28px 120px; }   /* clears the strip under the header */
   .work h2 { font-size: clamp(48px, 9vw, 132px); line-height: .85; margin-bottom: 56px; }
   .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; }
   .tile { display: block; }
@@ -91,7 +97,7 @@
   .tag { position: absolute; top: 12px; left: 12px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--blue); color: #fff; padding: 5px 9px; }
 
   /* ---------- sign-up (hidden until projects.js has SIGNUP_URL) ---------- */
-  .join { background: var(--ink); color: #fff; padding: 100px 28px 140px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; }
+  .join { background: var(--ink); color: #fff; min-height: 100vh; min-height: 100svh; align-content: start; padding: 112px 28px 140px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 56px; }
   .join[hidden] { display: none; }
   .join h2 { font-size: clamp(40px, 5.4vw, 80px); line-height: .88; }
   .join .lead { color: #9A9A9A; margin-top: 20px; max-width: 38ch; }
@@ -137,6 +143,7 @@
 </header>
 
 <section class="intro" id="top" aria-label="Intro">
+  <div class="under" aria-hidden="true"></div>
   <div class="stick">
     <svg id="goo" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="This month's landscape">
       <rect class="fit" width="1280" height="800" fill="#0A0A0A"/>
@@ -148,6 +155,8 @@
 </section>
 <div class="fade" aria-hidden="true"><span class="fade-dark"></span></div>
 
+<div class="rest">
+<div class="under" aria-hidden="true"></div>
 <section class="work" id="work">
   <h2 class="disp rise">Selected<br>work</h2>
   <div class="tiles" id="tiles"></div>
@@ -169,6 +178,7 @@
     <p class="said" id="join-said" role="status"></p>
   </form>
 </section>
+</div>
 
 <script src="projects.js"></script>
 <script src="months/text.js"></script>
