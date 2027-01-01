@@ -32,7 +32,7 @@ window.PROJECTS = [
     name: "MRKR",
     description: "Voice-first podcast notes: pause, clip and timestamp ideas.",
     cover: "covers/mrkr.jpg?v=2",
-    link: "https://njauyeung.github.io/x26-hackathon/"
+    link: "https://njauyeung.github.io/podcast-voice-agent/"
   },
   {
     name: "Bookshelf",
@@ -53,7 +53,7 @@ window.SOCIALS = {
   linkedin: "https://www.linkedin.com/in/njauyeung",
   x: "",
   email: "njauyeung@gmail.com",
-  calendly: "https://calendly.com/njauyeung/new-meeting-2"
+  calendly: ""
 };
 
 // Where the sign-up form sends. GitHub Pages can't receive it, so the form only shows on the Cloudflare copy. Setup: signup/README.md
