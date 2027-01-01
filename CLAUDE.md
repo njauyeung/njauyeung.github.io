@@ -1,6 +1,6 @@
 # Projects page — how to update it
 
-This repo is Nathan Auyeung's projects page. One static page, no build step. Pushing to `main` publishes it in two places (about a minute): Cloudflare, the main address, and https://njauyeung.github.io, a plain copy without the form. Keep GitHub Pages on, because the projects themselves live there. The Cloudflare side is explained in `signup/README.md`.
+This repo is Nathan Auyeung's projects page. One static page, no build step. Pushing to `main` publishes it in two places (about a minute): https://projects.njauyeung.workers.dev on Cloudflare, the main address, and https://njauyeung.github.io, a plain copy without the form. Keep GitHub Pages on, because the projects themselves live there. The Cloudflare side is explained in `signup/README.md`.
 
 ## Files
 

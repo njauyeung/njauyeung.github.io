@@ -1,6 +1,6 @@
 {
   // The whole site on one Cloudflare Worker: the page as static files, the form at /join, and the GitHub Pages projects.
-  "name": "njauyeung",
+  "name": "projects",
   "main": "signup/worker.js",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
