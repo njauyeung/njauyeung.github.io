@@ -1,6 +1,6 @@
 # Projects page — how to update it
 
-This repo is Nathan Auyeung's projects page. One static page, no build step. Pushing to `main` publishes it in two places (about a minute): https://projects.njauyeung.workers.dev on Cloudflare, the main address, and https://njauyeung.github.io, a plain copy without the form. Keep GitHub Pages on, because the projects themselves live there. The Cloudflare side is explained in `signup/README.md`.
+This repo is Nathan Auyeung's projects page. One static page, no build step. Pushing to `main` publishes it in two places (about a minute): https://projects.njauyeung.workers.dev on Cloudflare, the main address, and https://njauyeung.github.io, which sends visitors to the Cloudflare page. Keep GitHub Pages on, because the projects themselves live there. The Cloudflare side is explained in `signup/README.md`.
 
 ## Files
 
@@ -11,7 +11,7 @@ This repo is Nathan Auyeung's projects page. One static page, no build step. Pus
 
 ## Link preview (LinkedIn and others)
 
-The `og:` tags at the top of `index.html` and `covers/share.jpg` (1200×627) make the card people see when the link is shared. If the site's address changes, change it in those tags too. LinkedIn remembers old cards: refresh one at https://www.linkedin.com/post-inspector/.
+The `og:` tags at the top of `index.html` and `covers/share.jpg` (1200×627) make the card people see when the link is shared. LinkedIn can't open any `workers.dev` address (checked Jan 1, 2027), so the link to share is https://njauyeung.github.io: LinkedIn reads the card there, and a one-line script at the top of `index.html` sends people on to the Cloudflare page. Only the home page does this; the project pages stay put. If the site gets its own domain, point the tags and the script at it. LinkedIn remembers old cards: refresh one at https://www.linkedin.com/post-inspector/.
 
 ## Add a project
 
