@@ -9,6 +9,10 @@ This repo is Nathan Auyeung's projects page. One static page, no build step. Pus
 - `index.html`: layout and styles. Change it only when the design itself changes.
 - `months/`: one 4K landscape per month plus `text.js` (vector outlines of each month's word).
 
+## Link preview (LinkedIn and others)
+
+The `og:` tags at the top of `index.html` and `covers/share.jpg` (1200×627) make the card people see when the link is shared. If the site's address changes, change it in those tags too. LinkedIn remembers old cards: refresh one at https://www.linkedin.com/post-inspector/.
+
 ## Add a project
 
 Add one block to `window.PROJECTS` (new projects go wherever Nathan says; otherwise at the end):
