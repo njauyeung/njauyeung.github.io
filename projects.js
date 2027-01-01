@@ -7,7 +7,7 @@ window.PROJECTS = [
     name: "Market Research",
     description: "Daily market dashboard, commentary and screener research, refreshed automatically every weekday.",
     cover: "covers/market-research.jpg?v=2",
-    link: "https://njauyeung.github.io/market-research/"
+    link: "/market-research/"
   },
   {
     name: "Sobolev",
@@ -30,21 +30,21 @@ window.PROJECTS = [
   },
   {
     name: "MRKR",
-    description: "Voice-first podcast notes: pause, clip and timestamp ideas.",
+    description: "Voice-first podcast notes: pause, clip, and timestamp ideas.",
     cover: "covers/mrkr.jpg?v=2",
-    link: "https://njauyeung.github.io/x26-hackathon/"
+    link: "/podcast-voice-agent/"
   },
   {
     name: "Bookshelf",
     description: "Some of the things I'm reading, and some of the things I've read.",
     cover: "covers/virtual-bookshelf.jpg?v=5",
-    link: "https://njauyeung.github.io/virtual-bookshelf/"
+    link: "/virtual-bookshelf/"
   },
   {
     name: "UI/UX Library",
     description: "A curated library (with credit) of UI components, charts, transitions and fonts I've found.",
     cover: "covers/ui-ux-library.jpg?v=2",
-    link: "https://njauyeung.github.io/ui-ux-library/"
+    link: "/ui-ux-library/"
   }
 ];
 
@@ -53,5 +53,8 @@ window.SOCIALS = {
   linkedin: "https://www.linkedin.com/in/njauyeung",
   x: "",
   email: "njauyeung@gmail.com",
-  calendly: "https://calendly.com/njauyeung/new-meeting-2"
+  calendly: ""
 };
+
+// Where the sign-up form sends. GitHub Pages can't receive it, so the form only shows on the Cloudflare copy. Setup: signup/README.md
+window.SIGNUP_URL = location.hostname.endsWith("github.io") ? "" : "/join";

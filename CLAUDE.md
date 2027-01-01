@@ -1,7 +1,6 @@
 # Projects page — how to update it
 
-This repo is Nathan Auyeung's GitHub Pages site, live at https://njauyeung.github.io.
-It is one static page with no build step. Pushing to `main` publishes it (about a minute).
+This repo is Nathan Auyeung's projects page. One static page, no build step. Pushing to `main` publishes it in two places (about a minute): Cloudflare, the main address, and https://njauyeung.github.io, a plain copy without the form. Keep GitHub Pages on, because the projects themselves live there. The Cloudflare side is explained in `signup/README.md`.
 
 ## Files
 
@@ -19,7 +18,8 @@ Add one block to `window.PROJECTS` (new projects go wherever Nathan says; otherw
   name: "Project Name",               // shown in bold
   description: "Fifteen words or fewer.", // hard limit: 15 words
   cover: "covers/project-name.jpg",     // required
-  link: "https://...",                  // optional: card opens this in a new tab
+  link: "https://...",                  // optional: card opens this in a new tab. For a project on his GitHub Pages use "/repo-name/"
+                                        // and add the repo name to PROJECTS in signup/worker.js, so it opens under the same address
   youtube: "VIDEO_ID",                  // optional: card plays this YouTube video in a popup (id = part after youtu.be/)
   tag: "Coming soon"                    // optional: small label on the cover ("Demo", "Coming soon", ...)
 }
@@ -35,13 +35,13 @@ Use `link` or `youtube`, not both. A card with neither is not clickable (right f
 
 ## Socials
 
-`window.SOCIALS` keys: `linkedin`, `x`, `email`, `calendly`. Set a value to `""` to hide that icon.
-Current: LinkedIn linkedin.com/in/njauyeung, email njauyeung@gmail.com, Calendly calendly.com/njauyeung/new-meeting-2. X is hidden until Nathan gives his handle.
+`window.SOCIALS` keys used: `linkedin`, `email`. Set a value to `""` to hide that link.
+Current: LinkedIn linkedin.com/in/njauyeung and email njauyeung@gmail.com. The header shows only these two and Collaborate; Calendly and X were dropped (Jan 1, 2027).
 
 ## Rules
 
 - Never fabricate: descriptions come from the project's README, its live site, or what Nathan says.
-- Keep the look (Concept A "Studio", Dec 2026): white page with a fixed header (Nathan's full name left; icon-only LinkedIn / email / calendar right, from SOCIALS), a percent preloader, then one white screen with this month's landscape seen through a wide, still, centred blob that holds the whole month word (desktop: blob and word at 72% size). The blob breathes slowly all the time (scrolling included) and never zooms, opens or follows the mouse. It is not an SVG blur filter: the photo + word are a layer painted once, and a white frame on top has a blob-shaped hole whose gooey outline JS computes on a small grid (blur σ 30, threshold 17/38, marching squares), so each frame only redraws one plain shape. Between the intro and the work sits a static white-to-black band (28svh on desktop, 17svh on phones) that is plain page content: nothing about it changes while scrolling, and it must stay smooth with no visible lines. The header turns white at the band's midpoint (IntersectionObserver, no scroll listener). "Scroll down" is text only, bottom right, and links to the work. Then a staggered 3-column grid on black (2 on tablet, 1 on phone): cover, Clash Display name, one-line description, no category labels. Nothing below the grid. Fonts: Clash Display + Satoshi from Fontshare. Accent Electric Blue #2F5CFF.
+- Keep the look (Concept A "Studio", Dec 2026): white page with a fixed header (Nathan's full name left; right, LinkedIn and Email as quiet labelled links, icons only on phones, then one solid Collaborate button that goes to the form, Jan 1, 2027), a percent preloader, then one white screen with this month's landscape seen through a wide, still, centred blob that holds the whole month word (desktop: blob and word at 72% size). The blob breathes slowly all the time (scrolling included) and never zooms, opens or follows the mouse. It is not an SVG blur filter: the photo + word are a layer painted once, and a white frame on top has a blob-shaped hole whose gooey outline JS computes on a small grid (blur σ 30, threshold 17/38, marching squares), so each frame only redraws one plain shape. Between the intro and the work sits a static white-to-black band (28svh on desktop, 17svh on phones) that is plain page content: nothing about it changes while scrolling, and it must stay smooth with no visible lines. The header turns white at the band's midpoint (IntersectionObserver, no scroll listener). "Scroll down" is text only, bottom right, and links to the work. Then a staggered 3-column grid on black (2 on tablet, 1 on phone): cover, Clash Display name, one-line description, no category labels. Below the grid there is only the sign-up form (Dec 31, 2026), shown only on the Cloudflare copy of the site (`window.SIGNUP_URL` in `projects.js`); `signup/README.md` explains it. Fonts: Clash Display + Satoshi from Fontshare, as two separate requests (asked for together, Satoshi is left out). Accent Electric Blue #2F5CFF.
 - Phones and tablets: the drawing area matches the screen's shape; on tall screens the photo is shown smaller so the whole month word fits inside the blob, and touch/small screens load `months/sm/` (1920 px) instead of the 4K files. Check any intro change at 390×844 as well as desktop.
 - Smooth scrolling comes first: never put a blur/filter on anything that moves (it forces a full redraw every frame); keep the photo layer static (will-change) and animate only the white frame's path, only re-measure the intro on a real width change (not the phone address bar), and drive scroll effects with transforms from a passive scroll listener. Measure frame times while scrolling before pushing; aim for a steady 16.7 ms.
 - The month follows Eastern time (America/Toronto) and changes at 12:00 a.m. ET on the 1st; an open page re-checks every minute. `?month=may` previews any month.
